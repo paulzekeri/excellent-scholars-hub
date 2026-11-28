@@ -70,6 +70,10 @@
                         Class times are shown on this clock. You are currently seeing
                         <strong class="font-semibold text-gray-600">{{ \App\Services\ViewerTimeZone::label() }}</strong>.
                     </p>
+                    <p class="text-xs text-gray-500">
+                        Leave it on <strong class="font-semibold text-gray-600">Automatic</strong> to follow this device's timezone.
+                        A saved timezone always wins over the device — useful when you travel or share a computer.
+                    </p>
                 </div>
 
                 <div>

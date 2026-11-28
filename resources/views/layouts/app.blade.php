@@ -11,9 +11,10 @@
     <title>@yield('title', 'Excellent Scholars Hub') - ESH LMS</title>
     {{-- Class times are saved on the school clock and shown on the viewer's own
          clock. The browser knows that clock, so remember it in the `esh_tz`
-         cookie and reload once if this page was built for a different zone
-         (App\Services\ViewerTimeZone reads the cookie on the next request).
-         A timezone chosen on the profile page wins and is never overwritten. --}}
+         cookie (Laravel leaves this one unencrypted) and reload once if this
+         page was built for a different zone. App\Services\ViewerTimeZone reads
+         it on the next request. A timezone chosen on the profile page wins and
+         is never overwritten. --}}
     <script>
         (function () {
             try {
@@ -26,11 +27,20 @@
                 var server = root.getAttribute('data-viewer-timezone');
                 var locked = root.getAttribute('data-viewer-timezone-locked') === '1';
 
-                if (locked || !server || server === detected) return;
+                // The server already used this clock — nothing to do, and any
+                // earlier retry marker is stale.
+                if (!locked && server && server === detected) {
+                    sessionStorage.removeItem('esh.tz.retry');
+                    return;
+                }
 
-                // One reload per browser timezone, so a refused cookie cannot loop.
-                if (sessionStorage.getItem('esh.tz.reloaded') === detected) return;
-                sessionStorage.setItem('esh.tz.reloaded', detected);
+                if (locked || !server) return;
+
+                // Reload once for this exact (server -> browser) pair. If the
+                // cookie is refused the pair repeats, so the page cannot loop.
+                var marker = server + '>' + detected;
+                if (sessionStorage.getItem('esh.tz.retry') === marker) return;
+                sessionStorage.setItem('esh.tz.retry', marker);
 
                 window.location.reload();
             } catch (error) {}

@@ -12,6 +12,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // `esh_tz` is written by plain JavaScript in the layout (the browser's
+        // own timezone, used to show class times on the viewer's clock). It is
+        // not one of Laravel's encrypted cookies, so the encrypter must leave
+        // it alone — otherwise every cookie is decrypted, this one fails and is
+        // discarded, and schedules stay on the school clock. The value is
+        // validated against PHP's timezone list in App\Services\ViewerTimeZone
+        // before it is used.
+        $middleware->encryptCookies(except: [\App\Services\ViewerTimeZone::COOKIE]);
+
         // School-provisioned accounts (notes 12) must replace their temporary
         // password before reaching anything but the change-password screen.
         // This ran as the last entry of the "web" group on Laravel 8; appending

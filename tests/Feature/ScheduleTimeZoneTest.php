@@ -117,16 +117,18 @@ class ScheduleTimeZoneTest extends TestCase
             ->assertSee('Africa/Lagos');
     }
 
-    public function test_the_browser_detected_timezone_is_used_when_no_profile_choice_exists(): void
+    public function test_the_browser_cookie_is_honoured_even_though_it_is_not_encrypted(): void
     {
         $learner = $this->makeLearner('Timezone Cookie Learner');
         $class = $this->classWithLearner($learner, 'Timezone Cookie');
 
         $this->makeSchedule($class->tutor, $class, 'Physics live', '2026-01-14 13:00:00');
 
-        // The layout writes this cookie from Intl.DateTimeFormat() on every page.
+        // Exactly what the layout writes with document.cookie: a plain value,
+        // not one of Laravel's encrypted cookies. EncryptCookies must leave it
+        // alone (bootstrap/app.php) or the browser's timezone is lost.
         $this->actingAs($learner->user)
-            ->withCookie(ViewerTimeZone::COOKIE, 'America/Toronto')
+            ->withUnencryptedCookie(ViewerTimeZone::COOKIE, 'America/Toronto')
             ->get(route('learner.classes', ['view' => 'all']))
             ->assertOk()
             ->assertSee('07:00 AM')
@@ -141,7 +143,7 @@ class ScheduleTimeZoneTest extends TestCase
         $this->makeSchedule($class->tutor, $class, 'Biology live', '2026-01-14 13:00:00');
 
         $this->actingAs($learner->user)
-            ->withCookie(ViewerTimeZone::COOKIE, 'Not/AZone')
+            ->withUnencryptedCookie(ViewerTimeZone::COOKIE, 'Not/AZone')
             ->get(route('learner.classes', ['view' => 'all']))
             ->assertOk()
             ->assertSee('01:00 PM');
