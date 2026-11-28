@@ -4,7 +4,7 @@
     date would only repeat itself).
 --}}
 @php
-    $isToday = $schedule->start_time->isToday();
+    $isToday = $schedule->isTodayForViewer();
     $showDate = $showDate ?? true;
 @endphp
 <tr class="{{ $isToday ? 'bg-sun-light hover:bg-sun-light' : 'hover:bg-gray-50' }}">
@@ -20,7 +20,7 @@
     </td>
     <td class="px-6 py-4 text-sm">{{ $schedule->tutor->user->name }}</td>
     <td class="px-6 py-4 text-sm {{ $isToday ? 'text-sun-ink font-semibold' : '' }}">
-        {{ $schedule->start_time->format($showDate ? 'M d, Y h:i A' : 'h:i A') }}@if($isToday)<span class="ml-2 px-2 py-0.5 text-xs font-bold uppercase rounded-full bg-sun text-blue-950">Today</span>@endif
+        {{ $schedule->startInViewerTimeZone()->format($showDate ? 'M d, Y h:i A' : 'h:i A') }}@if($isToday)<span class="ml-2 px-2 py-0.5 text-xs font-bold uppercase rounded-full bg-sun text-blue-950">Today</span>@endif
     </td>
     <td class="px-6 py-4"><span class="px-2 py-1 text-xs rounded-full @if($schedule->status == 'scheduled') bg-blue-100 text-blue-800 @elseif($schedule->status == 'ongoing') bg-sun-light text-sun-ink @elseif($schedule->status == 'completed') bg-green-100 text-green-800 @else bg-orange-100 text-orange-900 @endif">{{ ucfirst($schedule->status) }}</span></td>
     <td class="px-6 py-4 text-sm">

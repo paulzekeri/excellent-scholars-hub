@@ -43,7 +43,7 @@
                         <tr>
                             <td class="px-4 py-3 text-sm font-medium text-gray-800">{{ $record->learner->user->name ?? 'N/A' }}</td>
                             <td class="px-4 py-3 text-sm text-gray-600">{{ $record->classSchedule->class->name ?? 'N/A' }}</td>
-                            <td class="px-4 py-3 text-sm text-gray-600">{{ \Carbon\Carbon::parse($record->start_time)->format('M d, Y h:i A') }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-600">{{ \App\Services\ViewerTimeZone::localize($record->start_time)->format('M d, Y h:i A') }}</td>
                             <td class="px-4 py-3">
                                 <span class="px-2 py-1 text-xs rounded-full font-medium
                                     @if($record->status == 'present') bg-green-100 text-green-800

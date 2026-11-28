@@ -19,14 +19,18 @@ class DashboardController extends Controller
         $classIds = $learner->classes->pluck('id');
 
         // The dashboard shows the current week's timetable. "View all" opens
-        // the full session list on My Classes.
+        // the full session list on My Classes. The week is the viewer's own
+        // (their Monday, not Lagos'), so the database bounds are converted back
+        // to the school clock before they are compared with start_time.
         $weekStart = ClassScheduleService::weekStart();
         $weekEndExclusive = $weekStart->copy()->addDays(7);
+        $weekQueryStart = ClassScheduleService::storedTime($weekStart);
+        $weekQueryEnd = ClassScheduleService::storedTime($weekEndExclusive);
 
         $weekSessions = ClassSchedule::whereIn('class_id', $classIds)
             ->where('status', '!=', 'cancelled')
-            ->where('start_time', '>=', $weekStart)
-            ->where('start_time', '<', $weekEndExclusive)
+            ->where('start_time', '>=', $weekQueryStart)
+            ->where('start_time', '<', $weekQueryEnd)
             ->with('class', 'classSubject.subject', 'tutor.user')
             ->orderBy('start_time')
             ->get();
@@ -45,7 +49,7 @@ class DashboardController extends Controller
             'nextSession' => ClassSchedule::whereIn('class_id', $classIds)
                 ->where('status', 'scheduled')
                 ->where('start_time', '>', now())
-                ->where('start_time', '<', $weekEndExclusive)
+                ->where('start_time', '<', $weekQueryEnd)
                 ->with('class', 'classSubject.subject', 'tutor.user')
                 ->orderBy('start_time')
                 ->first(),

@@ -32,8 +32,8 @@
                     </p>
                     <p class="text-sm {{ $isLive ? 'text-orange-50' : 'text-blue-100' }} mt-1">
                         <i class="far fa-clock mr-1"></i>
-                        {{ $focusSession->start_time->format('h:i A') }} – {{ $focusSession->end_time->format('h:i A') }}
-                        · {{ $focusSession->start_time->isToday() ? 'Today' : $focusSession->start_time->format('D, M d, Y') }}
+                        {{ $focusSession->startInViewerTimeZone()->format('h:i A') }} – {{ $focusSession->endInViewerTimeZone()->format('h:i A') }}
+                        · {{ $focusSession->isTodayForViewer() ? 'Today' : $focusSession->startInViewerTimeZone()->format('D, M d, Y') }}
                     </p>
                     <p class="text-xs {{ $isLive ? 'text-orange-100' : 'text-blue-200' }} mt-2">
                         @if($isLive)
@@ -97,12 +97,13 @@
                 <div>
                     <h2 class="text-lg font-semibold text-gray-800">This Week's Sessions</h2>
                     <p class="text-xs text-gray-500">{{ $weekStart->format('D, M d') }} – {{ $weekEnd->format('D, M d, Y') }}</p>
+                    @include('partials.schedule-timezone-note')
                 </div>
                 <a href="{{ route('learner.classes', ['view' => 'all']) }}" class="text-sm text-blue-600 hover:text-blue-800">View All <i class="fas fa-arrow-right ml-1"></i></a>
             </div>
             <div class="space-y-4">
                 @forelse($weekSessions as $schedule)
-                    @php $isToday = \Carbon\Carbon::parse($schedule->start_time)->isToday(); @endphp
+                    @php $isToday = $schedule->isTodayForViewer(); @endphp
                     <div class="border-l-4 {{ $isToday ? 'border-sun bg-sun-light' : 'border-blue-500 bg-blue-50' }} p-4 rounded-r-lg">
                         <div class="flex justify-between items-start">
                             <div>
@@ -111,11 +112,11 @@
                                 <p class="text-xs text-gray-500">{{ $schedule->subjectName() }}</p>
                                 <p class="text-xs {{ $isToday ? 'text-sun-ink font-semibold' : 'text-gray-500' }}">
                                     <i class="far fa-calendar-alt mr-1"></i>
-                                    {{ \Carbon\Carbon::parse($schedule->start_time)->format('D, M d, Y') }}
+                                    {{ $schedule->startInViewerTimeZone()->format('D, M d, Y') }}
                                 </p>
                                 <p class="text-xs {{ $isToday ? 'text-sun-ink' : 'text-gray-500' }}">
                                     <i class="far fa-clock mr-1"></i>
-                                    {{ \Carbon\Carbon::parse($schedule->start_time)->format('h:i A') }} - {{ \Carbon\Carbon::parse($schedule->end_time)->format('h:i A') }}
+                                    {{ $schedule->startInViewerTimeZone()->format('h:i A') }} - {{ $schedule->endInViewerTimeZone()->format('h:i A') }}
                                 </p>
                             </div>
                             @if($schedule->meeting_link && $schedule->status == 'scheduled' && $schedule->end_time->greaterThanOrEqualTo(now()))

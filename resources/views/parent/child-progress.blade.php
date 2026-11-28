@@ -42,7 +42,7 @@
                     </p>
                     <p class="text-sm text-orange-700 mt-1">
                         @foreach($missedClasses->take(3) as $record)
-                            {{ $record->classSchedule->class->name ?? 'Class' }} on {{ \Carbon\Carbon::parse($record->classSchedule->start_time)->format('M d, Y') }}@if(! $loop->last), @endif
+                            {{ $record->classSchedule->class->name ?? 'Class' }} on {{ $record->classSchedule->startInViewerTimeZone()->format('M d, Y') }}@if(! $loop->last), @endif
                         @endforeach
                         @if($missedClasses->count() > 3)
                             and {{ $missedClasses->count() - 3 }} more
@@ -137,8 +137,8 @@
                             <p class="font-semibold text-gray-800">{{ $schedule->title }}</p>
                             <p class="text-sm text-gray-600">{{ $schedule->class->name ?? 'Class' }}</p>
                             <p class="text-xs text-gray-500 mt-1">
-                                <i class="far fa-calendar-alt mr-1"></i>{{ $schedule->start_time->format('D, M d, Y') }}
-                                · <i class="far fa-clock mr-1"></i>{{ $schedule->start_time->format('h:i A') }} - {{ $schedule->end_time->format('h:i A') }}
+                                <i class="far fa-calendar-alt mr-1"></i>{{ $schedule->startInViewerTimeZone()->format('D, M d, Y') }}
+                                · <i class="far fa-clock mr-1"></i>{{ $schedule->startInViewerTimeZone()->format('h:i A') }} - {{ $schedule->endInViewerTimeZone()->format('h:i A') }}
                             </p>
                             <p class="text-xs text-gray-500">
                                 <i class="fas fa-user mr-1"></i>{{ $schedule->class->tutor->user->name ?? 'Tutor to be assigned' }}
@@ -203,7 +203,7 @@
                     <tbody class="divide-y divide-gray-200">
                         @forelse($recentAttendance as $record)
                             <tr>
-                                <td class="px-4 py-3 text-sm">{{ \Carbon\Carbon::parse($record->classSchedule->start_time)->format('M d, Y') }}</td>
+                                <td class="px-4 py-3 text-sm">{{ $record->classSchedule->startInViewerTimeZone()->format('M d, Y') }}</td>
                                 <td class="px-4 py-3 text-sm">{{ $record->classSchedule->class->name ?? 'Class' }}</td>
                                 <td class="px-4 py-3">@include('parent.partials.attendance-status', ['status' => $record->status])</td>
                                 <td class="px-4 py-3 text-sm text-gray-500">{{ $record->notes ?: '—' }}</td>
@@ -231,6 +231,7 @@
                             Sessions for {{ $scheduleWeekStart->format('D, M d') }} – {{ $scheduleWeekEnd->format('D, M d, Y') }}
                         @endif
                     </p>
+                    @include('partials.schedule-timezone-note')
                 </div>
                 <span class="px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-700 font-semibold self-start">
                     @if($scheduleScope === 'all')
@@ -277,8 +278,8 @@
                         @forelse($upcomingClasses as $schedule)
                             <tr class="hover:bg-gray-50">
                                 <td class="px-4 py-3 text-sm">
-                                    <p class="font-medium text-gray-800">{{ $schedule->start_time->format('D, M d, Y') }}</p>
-                                    <p class="text-xs text-gray-500">{{ $schedule->start_time->format('h:i A') }} - {{ $schedule->end_time->format('h:i A') }}</p>
+                                    <p class="font-medium text-gray-800">{{ $schedule->startInViewerTimeZone()->format('D, M d, Y') }}</p>
+                                    <p class="text-xs text-gray-500">{{ $schedule->startInViewerTimeZone()->format('h:i A') }} - {{ $schedule->endInViewerTimeZone()->format('h:i A') }}</p>
                                 </td>
                                 <td class="px-4 py-3 text-sm text-gray-800">{{ $schedule->title }}</td>
                                 <td class="px-4 py-3 text-sm text-gray-600">{{ $schedule->subjectName() }}</td>
@@ -530,7 +531,7 @@
                             <div>
                                 <p class="font-medium text-gray-800">{{ $record->classSchedule->class->name ?? 'Class' }}</p>
                                 <p class="text-xs text-gray-600">
-                                    <i class="far fa-calendar mr-1"></i>{{ \Carbon\Carbon::parse($record->classSchedule->start_time)->format('D, M d, Y h:i A') }}
+                                    <i class="far fa-calendar mr-1"></i>{{ $record->classSchedule->startInViewerTimeZone()->format('D, M d, Y h:i A') }}
                                     · {{ $record->classSchedule->title ?? 'Session' }}
                                 </p>
                             </div>
@@ -557,7 +558,7 @@
                         @foreach($unrecordedSessions as $session)
                             <li>
                                 <i class="far fa-calendar mr-1"></i>
-                                {{ $session->start_time->format('D, M d, Y h:i A') }}
+                                {{ $session->startInViewerTimeZone()->format('D, M d, Y h:i A') }}
                                 — {{ $session->title }} ({{ $session->class->name ?? 'Class' }})
                             </li>
                         @endforeach
@@ -601,7 +602,7 @@
                     <tbody class="divide-y divide-gray-200">
                         @forelse($attendance as $record)
                             <tr class="hover:bg-gray-50">
-                                <td class="px-4 py-3 text-sm">{{ \Carbon\Carbon::parse($record->classSchedule->start_time)->format('D, M d, Y') }}</td>
+                                <td class="px-4 py-3 text-sm">{{ $record->classSchedule->startInViewerTimeZone()->format('D, M d, Y') }}</td>
                                 <td class="px-4 py-3 text-sm text-gray-600">{{ $record->classSchedule->title ?? 'Session' }}</td>
                                 <td class="px-4 py-3 text-sm text-gray-600">{{ $record->classSchedule->class->name ?? 'Class' }}</td>
                                 <td class="px-4 py-3">@include('parent.partials.attendance-status', ['status' => $record->status])</td>

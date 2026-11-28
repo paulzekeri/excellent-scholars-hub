@@ -12,6 +12,7 @@
                     Your enrolled classes and this week's sessions.
                 @endif
             </p>
+            @include('partials.schedule-timezone-note')
         </div>
         <a href="{{ $scope === 'all' ? route('learner.classes') : route('learner.classes', ['view' => 'all']) }}"
            class="inline-flex items-center bg-white border border-blue-600 text-blue-700 px-4 py-2 rounded-lg text-sm hover:bg-blue-50 transition">
@@ -70,8 +71,8 @@
                     <div>
                         <h4 class="font-semibold text-gray-800">{{ $schedule->title }}</h4>
                         <p class="text-sm text-gray-600">{{ $schedule->subjectName() }}</p>
-                        <p class="text-sm text-gray-500 mt-1">{{ \Carbon\Carbon::parse($schedule->start_time)->format('l, M d, Y') }}</p>
-                        <p class="text-sm text-gray-500">{{ \Carbon\Carbon::parse($schedule->start_time)->format('h:i A') }} - {{ \Carbon\Carbon::parse($schedule->end_time)->format('h:i A') }}</p>
+                        <p class="text-sm text-gray-500 mt-1">{{ $schedule->startInViewerTimeZone()->format('l, M d, Y') }}</p>
+                        <p class="text-sm text-gray-500">{{ $schedule->startInViewerTimeZone()->format('h:i A') }} - {{ $schedule->endInViewerTimeZone()->format('h:i A') }}</p>
                     </div>
                     <div class="text-right">
                         @if($schedule->meeting_link && $schedule->status == 'scheduled' && $schedule->end_time->greaterThanOrEqualTo(now()))

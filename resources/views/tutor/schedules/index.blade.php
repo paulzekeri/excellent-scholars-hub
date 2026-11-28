@@ -12,6 +12,7 @@
                     Your full schedule history, 25 sessions per page.
                 @endif
             </p>
+            @include('partials.schedule-timezone-note')
         </div>
         <a href="{{ route('tutor.schedules.create') }}" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"><i class="fas fa-plus mr-1"></i> New Schedule</a>
     </div>
@@ -44,7 +45,7 @@
         </span>
         <span class="flex flex-wrap items-center gap-3">
             @if($scope === 'week')
-                <a href="{{ route('tutor.schedules.index', ['week' => now()->toDateString()]) }}" class="font-semibold text-blue-700 hover:text-blue-900"><i class="fas fa-calendar-day mr-1"></i>Today</a>
+                <a href="{{ route('tutor.schedules.index', ['week' => now(\App\Services\ViewerTimeZone::name())->toDateString()]) }}" class="font-semibold text-blue-700 hover:text-blue-900"><i class="fas fa-calendar-day mr-1"></i>Today</a>
                 <a href="{{ route('tutor.schedules.index', ['view' => 'all']) }}" class="font-semibold text-blue-700 hover:text-blue-900"><i class="fas fa-list mr-1"></i>All schedules</a>
             @else
                 <a href="{{ route('tutor.schedules.index') }}" class="font-semibold text-blue-700 hover:text-blue-900"><i class="fas fa-calendar-week mr-1"></i>This week</a>
@@ -77,11 +78,11 @@
                     // A week is shown in full under day headings, so the date is
                     // never repeated on every row.
                     $dayGroups = $schedules->groupBy(function ($session) {
-                        return $session->start_time->toDateString();
+                        return $session->startInViewerTimeZone()->toDateString();
                     });
                 @endphp
                 @forelse($dayGroups as $day => $daySessions)
-                    @php $dayDate = \Carbon\Carbon::parse($day); @endphp
+                    @php $dayDate = \Carbon\Carbon::parse($day, \App\Services\ViewerTimeZone::name()); @endphp
                     <tbody class="divide-y divide-gray-200">
                         <tr class="{{ $dayDate->isToday() ? 'bg-sun-light' : 'bg-gray-50' }}">
                             <th colspan="6" scope="colgroup" class="px-6 py-2 text-left text-xs font-semibold uppercase tracking-wide {{ $dayDate->isToday() ? 'text-sun-ink' : 'text-[#0a2550]' }}">

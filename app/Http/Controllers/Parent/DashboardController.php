@@ -320,8 +320,9 @@ class DashboardController extends Controller
      */
     private function sessionsForWeek(Collection $classIds, $weekStart)
     {
-        $start = $weekStart->copy()->startOfDay();
-        $end = $start->copy()->addDays(7);
+        // The bounds are the viewer's week; start_time is saved on the school clock.
+        $start = ClassScheduleService::storedTime($weekStart->copy()->startOfDay());
+        $end = ClassScheduleService::storedTime($weekStart->copy()->startOfDay()->addDays(7));
 
         return ClassSchedule::whereIn('class_id', $classIds)
             ->where('status', '!=', 'cancelled')

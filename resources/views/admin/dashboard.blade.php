@@ -159,7 +159,7 @@
                             <div>
                                 <p class="font-semibold text-gray-800">{{ $schedule->title }}</p>
                                 <p class="text-sm text-gray-600">{{ $schedule->class->name }} - {{ $schedule->tutor->user->name }}</p>
-                                <p class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($schedule->start_time)->format('M d, Y h:i A') }}</p>
+                                <p class="text-xs text-gray-500">{{ $schedule->startInViewerTimeZone()->format('M d, Y h:i A') }}</p>
                             </div>
                             <i class="fas fa-chevron-right text-blue-400 mt-1"></i>
                         </div>

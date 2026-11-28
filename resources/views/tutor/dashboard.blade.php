@@ -80,7 +80,7 @@
                     <div>
                         <p class="font-semibold">{{ $schedule->title }}</p>
                         <p class="text-sm text-gray-600">{{ $schedule->class->name }} <span class="text-gray-400">·</span> {{ $schedule->subjectName() }}</p>
-                        <p class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($schedule->start_time)->format('M d, Y h:i A') }}</p>
+                        <p class="text-xs text-gray-500">{{ $schedule->startInViewerTimeZone()->format('M d, Y h:i A') }}</p>
                     </div>
                     <div class="flex space-x-2">
                         <a href="{{ route('tutor.attendance.index', $schedule) }}" class="bg-blue-100 text-blue-700 px-3 py-1 rounded text-sm hover:bg-blue-200">Attendance</a>

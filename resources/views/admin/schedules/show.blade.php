@@ -24,7 +24,7 @@
             <div>
                 <div class="flex flex-wrap items-center gap-3 mb-2">
                     <span class="px-3 py-1 text-xs font-medium rounded-full {{ $statusStyle }}">{{ ucfirst($schedule->status) }}</span>
-                    @if($schedule->start_time->isToday())
+                    @if($schedule->isTodayForViewer())
                         <span class="px-3 py-1 text-xs font-bold uppercase rounded-full bg-sun text-blue-950">Today</span>
                     @endif
                     @if($platformLabel)
@@ -45,11 +45,12 @@
                     <span class="text-gray-500 mx-1">|</span> Subject: <strong>{{ $schedule->subjectName() }}</strong>
                     <span class="text-gray-500 mx-1">|</span> Tutor: <strong>{{ $schedule->subjectTeacherName() ?? 'N/A' }}</strong>
                 </p>
-                <p class="mt-1 {{ $schedule->start_time->isToday() ? 'text-sun-ink font-semibold' : 'text-gray-600' }}">
-                    <i class="far fa-calendar-alt mr-1"></i> {{ $schedule->start_time->format('D, M d, Y') }}
+                <p class="mt-1 {{ $schedule->isTodayForViewer() ? 'text-sun-ink font-semibold' : 'text-gray-600' }}">
+                    <i class="far fa-calendar-alt mr-1"></i> {{ $schedule->startInViewerTimeZone()->format('D, M d, Y') }}
                     <span class="text-gray-500 mx-1">|</span>
-                    <i class="far fa-clock mr-1"></i> {{ $schedule->start_time->format('h:i A') }} - {{ $schedule->end_time->format('h:i A') }}
-                    <span class="text-xs text-gray-500 ml-2">({{ $schedule->start_time->diffForHumans() }})</span>
+                    <i class="far fa-clock mr-1"></i> {{ $schedule->startInViewerTimeZone()->format('h:i A') }} - {{ $schedule->endInViewerTimeZone()->format('h:i A') }}
+                    <span class="text-xs text-gray-500 ml-2">({{ $schedule->startInViewerTimeZone()->diffForHumans() }})</span>
+                    <span class="text-xs text-gray-500 ml-2">{{ \App\Services\ViewerTimeZone::label() }}</span>
                 </p>
                 @if($schedule->description)
                     <p class="text-gray-500 text-sm mt-3 max-w-2xl">{{ $schedule->description }}</p>

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\ViewerTimeZone;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -60,6 +62,29 @@ class ClassSchedule extends Model
         return $this->end_time !== null && now()->greaterThanOrEqualTo($this->end_time);
     }
 
+    /**
+     * When the session starts on the clock of the person reading this page.
+     *
+     * Times are saved on the school clock, so a Toronto learner opening a
+     * 1:00 pm Lagos lesson sees 7:00 am. Format this, never the raw start_time.
+     */
+    public function startInViewerTimeZone(): Carbon
+    {
+        return ViewerTimeZone::localize($this->start_time);
+    }
+
+    /** When the session ends on the viewer's clock (see startInViewerTimeZone()). */
+    public function endInViewerTimeZone(): Carbon
+    {
+        return ViewerTimeZone::localize($this->end_time);
+    }
+
+    /** True when the session falls on the viewer's own "today". */
+    public function isTodayForViewer(): bool
+    {
+        return $this->startInViewerTimeZone()->isToday();
+    }
+
     /** Sessions that count towards a tutor's monthly teaching report. */
     public function scopeCompleted($query)
     {
@@ -79,7 +104,9 @@ class ClassSchedule extends Model
             return 'One-off';
         }
 
-        return 'Every ' . $this->start_time->format('l') . ', ' . $this->start_time->format('g:i a');
+        $start = $this->startInViewerTimeZone();
+
+        return 'Every ' . $start->format('l') . ', ' . $start->format('g:i a');
     }
 
     /**
@@ -103,7 +130,9 @@ class ClassSchedule extends Model
                 ->orderBy('start_time')
                 ->get(['start_time'])
                 ->map(function (self $session) {
-                    return $session->start_time->format('D g:i a');
+                    // Each occurrence on the viewer's clock, in case the local
+                    // weekday/time differs from the school's.
+                    return $session->startInViewerTimeZone()->format('D g:i a');
                 })
                 ->unique()
                 ->values()

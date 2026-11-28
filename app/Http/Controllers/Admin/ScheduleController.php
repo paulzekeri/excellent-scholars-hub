@@ -11,6 +11,7 @@ use App\Models\ClassSubject;
 use App\Models\LearningMaterial;
 use App\Models\Tutor;
 use App\Services\ClassScheduleService;
+use App\Services\ViewerTimeZone;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -47,15 +48,19 @@ class ScheduleController extends Controller
                 $query->where('tutor_id', $tutorFilter);
             })
             ->when($dateFilter, function ($query) use ($dateFilter) {
-                $query->whereDate('start_time', $dateFilter);
+                // A day picked on the screen is the viewer's calendar day.
+                $dayStart = \Carbon\Carbon::parse($dateFilter, ViewerTimeZone::name())->startOfDay();
+
+                $query->where('start_time', '>=', ClassScheduleService::storedTime($dayStart))
+                    ->where('start_time', '<', ClassScheduleService::storedTime($dayStart->copy()->addDay()));
             })
             ->when($statusFilter, function ($query) use ($statusFilter) {
                 $query->where('status', $statusFilter);
             })
             ->when($weekStart, function ($query) use ($weekStart) {
                 $query->whereBetween('start_time', [
-                    $weekStart->copy()->startOfDay(),
-                    $weekStart->copy()->addDays(6)->endOfDay(),
+                    ClassScheduleService::storedTime($weekStart->copy()->startOfDay()),
+                    ClassScheduleService::storedTime($weekStart->copy()->addDays(6)->endOfDay()),
                 ]);
             });
 
@@ -322,7 +327,7 @@ class ScheduleController extends Controller
         // Land back on the week the session belongs to, so a past session that
         // was edited from the week view does not drop the admin into this week.
         return redirect()
-            ->route('admin.schedules.index', ['week' => $schedule->start_time->toDateString()])
+            ->route('admin.schedules.index', ['week' => $schedule->startInViewerTimeZone()->toDateString()])
             ->with('success', 'Schedule updated successfully.');
     }
 
@@ -383,7 +388,7 @@ class ScheduleController extends Controller
 
     public function destroy(ClassSchedule $schedule)
     {
-        $week = $schedule->start_time->toDateString();
+        $week = $schedule->startInViewerTimeZone()->toDateString();
         $schedule->delete();
 
         return redirect()

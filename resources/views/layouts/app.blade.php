@@ -1,10 +1,41 @@
+@php
+    $eshViewerTimeZone = \App\Services\ViewerTimeZone::name();
+    $eshTimeZoneChosen = auth()->check() && (bool) auth()->user()->timezone;
+@endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-viewer-timezone="{{ $eshViewerTimeZone }}" data-viewer-timezone-locked="{{ $eshTimeZoneChosen ? '1' : '0' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Excellent Scholars Hub') - ESH LMS</title>
+    {{-- Class times are saved on the school clock and shown on the viewer's own
+         clock. The browser knows that clock, so remember it in the `esh_tz`
+         cookie and reload once if this page was built for a different zone
+         (App\Services\ViewerTimeZone reads the cookie on the next request).
+         A timezone chosen on the profile page wins and is never overwritten. --}}
+    <script>
+        (function () {
+            try {
+                var detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                if (!detected) return;
+
+                document.cookie = 'esh_tz=' + encodeURIComponent(detected) + '; path=/; max-age=31536000; samesite=lax';
+
+                var root = document.documentElement;
+                var server = root.getAttribute('data-viewer-timezone');
+                var locked = root.getAttribute('data-viewer-timezone-locked') === '1';
+
+                if (locked || !server || server === detected) return;
+
+                // One reload per browser timezone, so a refused cookie cannot loop.
+                if (sessionStorage.getItem('esh.tz.reloaded') === detected) return;
+                sessionStorage.setItem('esh.tz.reloaded', detected);
+
+                window.location.reload();
+            } catch (error) {}
+        })();
+    </script>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/favicon-16x16.png') }}">

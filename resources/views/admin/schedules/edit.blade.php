@@ -32,6 +32,11 @@
                 <div><label class="block text-sm font-medium text-gray-700">Start Time</label><input type="datetime-local" name="start_time" value="{{ \Carbon\Carbon::parse($schedule->start_time)->format('Y-m-d\TH:i') }}" required class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-blue-500 focus:border-blue-500"></div>
                 <div><label class="block text-sm font-medium text-gray-700">End Time</label><input type="datetime-local" name="end_time" value="{{ \Carbon\Carbon::parse($schedule->end_time)->format('Y-m-d\TH:i') }}" required class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-blue-500 focus:border-blue-500"></div>
             </div>
+            <p class="text-xs text-gray-500 -mt-2">
+                <i class="fas fa-globe mr-1"></i>Times are entered on the school clock
+                (<strong class="font-semibold text-gray-600">{{ \App\Services\ViewerTimeZone::school() }}</strong>).
+                Each person sees them converted to their own timezone.
+            </p>
             <div><label class="block text-sm font-medium text-gray-700">Meeting Link</label><input type="url" name="meeting_link" value="{{ $schedule->meeting_link }}" class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-blue-500 focus:border-blue-500"></div>
             <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition"><i class="fas fa-save mr-1"></i> Update Schedule</button>
         </form>

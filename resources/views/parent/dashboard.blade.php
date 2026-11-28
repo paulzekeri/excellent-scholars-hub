@@ -165,7 +165,7 @@
                                             <div>
                                                 <p class="text-sm font-medium text-gray-800">{{ $session->subjectName() }}</p>
                                                 <p class="text-xs text-gray-500">
-                                                    {{ $session->start_time->format('D, M d · h:i A') }} – {{ $session->end_time->format('h:i A') }}
+                                                    {{ $session->startInViewerTimeZone()->format('D, M d · h:i A') }} – {{ $session->endInViewerTimeZone()->format('h:i A') }}
                                                 </p>
                                             </div>
                                             <span class="mt-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase

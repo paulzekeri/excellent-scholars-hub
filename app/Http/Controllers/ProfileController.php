@@ -42,6 +42,8 @@ class ProfileController extends Controller
             ],
             'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'remove_photo' => ['nullable', 'boolean'],
+            // Blank means "automatic": use the timezone this browser reports.
+            'timezone' => ['nullable', 'timezone'],
         ], [
             'email.required' => 'An email address is required for your role.',
         ]);
@@ -50,6 +52,12 @@ class ProfileController extends Controller
             'name' => $validated['name'],
             'email' => ! empty($validated['email']) ? $validated['email'] : null,
         ];
+
+        // Only touch the timezone when the form sent it, so a partial update
+        // (or another client) cannot silently wipe a saved choice.
+        if (array_key_exists('timezone', $validated)) {
+            $attributes['timezone'] = ! empty($validated['timezone']) ? $validated['timezone'] : null;
+        }
 
         if ($request->hasFile('photo')) {
             if ($user->photo_path) {

@@ -54,6 +54,25 @@
                 </div>
 
                 <div>
+                    <label for="timezone" class="block text-sm font-medium text-gray-700">Timezone</label>
+                    <select id="timezone" name="timezone"
+                        class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">Automatic — use this device's timezone</option>
+                        @foreach(\App\Services\ViewerTimeZone::groupedOptions() as $region => $zones)
+                            <optgroup label="{{ $region }}">
+                                @foreach($zones as $identifier => $label)
+                                    <option value="{{ $identifier }}" {{ old('timezone', $user->timezone) === $identifier ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
+                            </optgroup>
+                        @endforeach
+                    </select>
+                    <p class="text-xs text-gray-500 mt-1">
+                        Class times are shown on this clock. You are currently seeing
+                        <strong class="font-semibold text-gray-600">{{ \App\Services\ViewerTimeZone::label() }}</strong>.
+                    </p>
+                </div>
+
+                <div>
                     <label class="block text-sm font-medium text-gray-700">Username</label>
                     <input type="text" value="{{ $user->username ?: '—' }}" readonly
                         class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-2.5 bg-gray-50 text-gray-600">

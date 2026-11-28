@@ -28,9 +28,10 @@ class ScheduleController extends Controller
         $query = ClassSchedule::where('tutor_id', $tutor->id)
             ->with('class', 'classSubject.subject', 'classSubject.tutor.user')
             ->when($weekStart, function ($query) use ($weekStart) {
+                // start_time is on the school clock; the week is the tutor's.
                 $query->whereBetween('start_time', [
-                    $weekStart->copy()->startOfDay(),
-                    $weekStart->copy()->addDays(6)->endOfDay(),
+                    ClassScheduleService::storedTime($weekStart->copy()->startOfDay()),
+                    ClassScheduleService::storedTime($weekStart->copy()->addDays(6)->endOfDay()),
                 ]);
             });
 

@@ -5,7 +5,7 @@
     <a href="{{ route('tutor.schedules.index') }}" class="text-blue-600 hover:text-blue-800 mb-4 inline-block"><i class="fas fa-arrow-left mr-1"></i> Back to Schedules</a>
     <div class="bg-white rounded-xl shadow-md p-8">
         <h1 class="text-2xl font-bold text-gray-800 mb-2">Take Attendance</h1>
-        <p class="text-gray-600 mb-6">{{ $schedule->title }} - {{ \Carbon\Carbon::parse($schedule->start_time)->format('M d, Y h:i A') }}</p>
+        <p class="text-gray-600 mb-6">{{ $schedule->title }} - {{ $schedule->startInViewerTimeZone()->format('M d, Y h:i A') }} ({{ \App\Services\ViewerTimeZone::label() }})</p>
         
         <form action="{{ route('tutor.attendance.store', $schedule) }}" method="POST">@csrf
             <div class="overflow-x-auto">

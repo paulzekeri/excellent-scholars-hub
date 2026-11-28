@@ -74,23 +74,38 @@ class ClassScheduleService
     }
 
     /**
-     * The Monday that starts the week containing $value. A blank, hand-typed or
-     * broken value falls back to the current week, so a bad `?week=` link can
-     * never break the admin or tutor schedules screens.
+     * The Monday that starts the week containing $value, on the viewer's clock.
+     * A blank, hand-typed or broken value falls back to the current week, so a
+     * bad `?week=` link can never break the admin or tutor schedules screens.
+     *
+     * The dates come back in the viewer's timezone; use storedTime() before
+     * comparing them with the start_time column, which is saved on the school
+     * clock (a Toronto learner's Monday begins five or six hours after Lagos').
      */
     public static function weekStart($value = null): Carbon
     {
+        $timezone = ViewerTimeZone::name();
         $date = null;
 
         if (is_string($value) && trim($value) !== '') {
             try {
-                $date = Carbon::parse(trim($value));
+                $date = Carbon::parse(trim($value), $timezone);
             } catch (\Throwable $e) {
                 $date = null;
             }
         }
 
-        return ($date ?? now())->startOfWeek(Carbon::MONDAY)->startOfDay();
+        return ($date ?? now($timezone))->startOfWeek(Carbon::MONDAY)->startOfDay();
+    }
+
+    /**
+     * A viewer-local moment on the school clock used by the database columns.
+     * Query bounds must go through this or a week view silently shifts by the
+     * difference between the two timezones.
+     */
+    public static function storedTime(Carbon $moment): Carbon
+    {
+        return $moment->copy()->setTimezone(config('app.timezone'));
     }
 
     /**
@@ -237,6 +252,8 @@ class ClassScheduleService
     {
         return $sessions
             ->map(function (ClassSchedule $session) {
+                // The form is filled in on the school clock and this message
+                // confirms exactly what was entered.
                 return $session->start_time->format('D g:i a');
             })
             ->unique()

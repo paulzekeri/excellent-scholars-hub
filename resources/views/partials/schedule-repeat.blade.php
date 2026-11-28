@@ -40,6 +40,11 @@
 </div>
 
 {{-- Weekly series: several day/time slots, each repeating weekly --}}
+<p class="md:col-span-2 text-xs text-gray-500">
+    <i class="fas fa-globe mr-1"></i>Times are entered on the school clock
+    (<strong class="font-semibold text-gray-600">{{ \App\Services\ViewerTimeZone::school() }}</strong>).
+    Each person sees them converted to their own timezone.
+</p>
 <div id="weekly-fields" class="md:col-span-2 rounded-xl border border-blue-100 bg-blue-50/60 p-4">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>

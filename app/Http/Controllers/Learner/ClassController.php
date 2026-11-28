@@ -27,16 +27,21 @@ class ClassController extends Controller
         $weekEnd = $weekStart ? $weekStart->copy()->addDays(6) : null;
         $weekEndExclusive = $weekStart ? $weekStart->copy()->addDays(7) : null;
 
+        // The week is the viewer's own, but start_time is saved on the school
+        // clock, so convert the bounds before querying.
+        $weekQueryStart = $weekStart ? ClassScheduleService::storedTime($weekStart) : null;
+        $weekQueryEnd = $weekEndExclusive ? ClassScheduleService::storedTime($weekEndExclusive) : null;
+
         $classes = $learner->classes()
             ->with([
                 'subjectAssignments.subject',
                 'subjectAssignments.tutor.user',
-                'schedules' => function ($query) use ($weekStart, $weekEndExclusive) {
+                'schedules' => function ($query) use ($weekQueryStart, $weekQueryEnd) {
                     $query->where('status', '!=', 'cancelled')->orderBy('start_time');
 
-                    if ($weekStart) {
-                        $query->where('start_time', '>=', $weekStart)
-                            ->where('start_time', '<', $weekEndExclusive);
+                    if ($weekQueryStart) {
+                        $query->where('start_time', '>=', $weekQueryStart)
+                            ->where('start_time', '<', $weekQueryEnd);
                     }
                 },
                 'schedules.classSubject.subject',
