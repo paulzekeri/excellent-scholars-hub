@@ -43,6 +43,17 @@ class UserController extends Controller
             'guardian' => trim((string) $request->query('guardian')),
         ];
 
+        // Clicking a column heading sorts by it; the list opens A–Z on name so
+        // the table reads alphabetically instead of newest-first.
+        $sort = (string) $request->query('sort');
+        $sortableColumns = ['name', 'username', 'email', 'phone', 'role', 'status'];
+
+        if (! in_array($sort, $sortableColumns, true)) {
+            $sort = 'name';
+        }
+
+        $direction = strtolower((string) $request->query('direction')) === 'desc' ? 'desc' : 'asc';
+
         $users = User::visible()->with(['role', 'learner.parent.user', 'parent.children'])
             ->when($role && $role !== 'all', function ($query) use ($role) {
                 $query->whereHas('role', function ($roleQuery) use ($role) {
@@ -89,7 +100,18 @@ class UserController extends Controller
             ->when($status === 'inactive', function ($query) {
                 $query->where('is_active', false);
             })
-            ->latest()
+            // Sort on the lower-cased value so "samuel" and "Samuel" sit together;
+            // $sort is checked against the whitelist above before it reaches SQL.
+            ->when(in_array($sort, ['name', 'username', 'email', 'phone'], true), function ($query) use ($sort, $direction) {
+                $query->orderByRaw('LOWER(' . $sort . ') ' . $direction);
+            })
+            ->when($sort === 'role', function ($query) use ($direction) {
+                $query->orderByRaw('LOWER((SELECT name FROM roles WHERE roles.id = users.role_id)) ' . $direction);
+            })
+            ->when($sort === 'status', function ($query) use ($direction) {
+                $query->orderBy('is_active', $direction);
+            })
+            ->orderBy('id')
             ->paginate(10)
             ->withQueryString();
 
@@ -110,6 +132,8 @@ class UserController extends Controller
             'columnFilters' => $columnFilters,
             'filterParams' => $activeFilters,
             'isFiltered' => $activeFilters !== [],
+            'sort' => $sort,
+            'direction' => $direction,
             'roleCounts' => User::visible()->selectRaw('role_id, COUNT(*) as total')
                 ->groupBy('role_id')
                 ->pluck('total', 'role_id'),

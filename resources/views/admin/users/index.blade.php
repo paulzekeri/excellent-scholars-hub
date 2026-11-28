@@ -73,13 +73,13 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-[#EAF2FB]">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-[#0a2550] uppercase">Name</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-[#0a2550] uppercase">Username</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-[#0a2550] uppercase">Email</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-[#0a2550] uppercase">Phone</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-[#0a2550] uppercase">Role</th>
+                        @include('admin.users._sort-header', ['column' => 'name', 'label' => 'Name'])
+                        @include('admin.users._sort-header', ['column' => 'username', 'label' => 'Username'])
+                        @include('admin.users._sort-header', ['column' => 'email', 'label' => 'Email'])
+                        @include('admin.users._sort-header', ['column' => 'phone', 'label' => 'Phone'])
+                        @include('admin.users._sort-header', ['column' => 'role', 'label' => 'Role'])
                         <th class="px-6 py-3 text-left text-xs font-semibold text-[#0a2550] uppercase">Parent / Guardian</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-[#0a2550] uppercase">Status</th>
+                        @include('admin.users._sort-header', ['column' => 'status', 'label' => 'Status'])
                         <th class="px-6 py-3 text-left text-xs font-semibold text-[#0a2550] uppercase">Actions</th>
                     </tr>
                     {{-- One filter per column heading. All controls belong to the

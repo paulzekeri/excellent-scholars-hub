@@ -92,6 +92,40 @@ class AdminUserFiltersTest extends TestCase
         }
     }
 
+    public function test_the_table_is_sorted_by_name_and_a_heading_toggles_the_order(): void
+    {
+        $admin = $this->makeUser('admin', 'Sort Order Admin');
+
+        $this->makeUser('learner', 'Zulu Sort Learner');
+        $this->makeUser('learner', 'alpha Sort Learner');
+
+        // Default: alphabetical by name (case-insensitive), newest-first gone.
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['q' => 'Sort Learner']))
+            ->assertOk()
+            ->assertSeeInOrder(['alpha Sort Learner', 'Zulu Sort Learner']);
+
+        // Clicking Name again flips it to Z–A.
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['q' => 'Sort Learner', 'sort' => 'name', 'direction' => 'desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['Zulu Sort Learner', 'alpha Sort Learner']);
+
+        // Any unsupported sort column is ignored rather than reaching SQL.
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['sort' => 'password', 'direction' => 'desc']))
+            ->assertOk();
+
+        // Role sorting runs through the roles table, not a users column.
+        $this->makeUser('learner', 'RoleSort Student');
+        $this->makeUser('tutor', 'RoleSort Teacher');
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['q' => 'RoleSort', 'sort' => 'role']))
+            ->assertOk()
+            ->assertSeeInOrder(['RoleSort Student', 'RoleSort Teacher']);
+    }
+
     public function test_the_parent_guardian_column_matches_a_guardian_name_or_email(): void
     {
         $admin = $this->makeUser('admin', 'Guardian Filter Admin');
