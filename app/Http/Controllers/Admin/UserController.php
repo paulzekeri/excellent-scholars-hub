@@ -24,12 +24,24 @@ class UserController extends Controller
     /**
      * Every user, with a role filter (client note: "filter by roles to be
      * added"), plus a quick name/username/email search and status filter.
+     *
+     * Each table heading also has its own filter box: name, username, email,
+     * phone, role, parent/guardian and status can be combined freely, so an
+     * administrator can narrow the list by any column they can see.
      */
     public function index(Request $request)
     {
         $role = $request->query('role');
         $search = trim((string) $request->query('q'));
         $status = $request->query('status');
+
+        $columnFilters = [
+            'name' => trim((string) $request->query('name')),
+            'username' => trim((string) $request->query('username')),
+            'email' => trim((string) $request->query('email')),
+            'phone' => trim((string) $request->query('phone')),
+            'guardian' => trim((string) $request->query('guardian')),
+        ];
 
         $users = User::visible()->with(['role', 'learner.parent.user', 'parent.children'])
             ->when($role && $role !== 'all', function ($query) use ($role) {
@@ -44,6 +56,33 @@ class UserController extends Controller
                         ->orWhere('email', 'like', '%' . $search . '%');
                 });
             })
+            ->when($columnFilters['name'] !== '', function ($query) use ($columnFilters) {
+                $query->where('name', 'like', '%' . $columnFilters['name'] . '%');
+            })
+            ->when($columnFilters['username'] !== '', function ($query) use ($columnFilters) {
+                $query->where('username', 'like', '%' . $columnFilters['username'] . '%');
+            })
+            ->when($columnFilters['email'] !== '', function ($query) use ($columnFilters) {
+                $query->where('email', 'like', '%' . $columnFilters['email'] . '%');
+            })
+            ->when($columnFilters['phone'] !== '', function ($query) use ($columnFilters) {
+                $query->where('phone', 'like', '%' . $columnFilters['phone'] . '%');
+            })
+            ->when($columnFilters['guardian'] !== '', function ($query) use ($columnFilters) {
+                $guardianLike = '%' . $columnFilters['guardian'] . '%';
+
+                // A child matches through the guardian on their profile; a
+                // guardian account itself matches on its own name or email.
+                $query->where(function ($inner) use ($guardianLike) {
+                    $inner->whereHas('learner.parent.user', function ($guardian) use ($guardianLike) {
+                        $guardian->where('name', 'like', $guardianLike)
+                            ->orWhere('email', 'like', $guardianLike);
+                    })->orWhereHas('parent.user', function ($guardian) use ($guardianLike) {
+                        $guardian->where('name', 'like', $guardianLike)
+                            ->orWhere('email', 'like', $guardianLike);
+                    });
+                });
+            })
             ->when($status === 'active', function ($query) {
                 $query->where('is_active', true);
             })
@@ -54,12 +93,23 @@ class UserController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $activeFilters = array_filter(array_merge($columnFilters, [
+            'role' => ($role && $role !== 'all') ? $role : null,
+            'status' => in_array($status, ['active', 'inactive'], true) ? $status : null,
+            'q' => $search !== '' ? $search : null,
+        ]), function ($value) {
+            return $value !== null && $value !== '';
+        });
+
         return view('admin.users.index', [
             'users' => $users,
             'roles' => Role::orderBy('name')->get(),
             'roleFilter' => $role,
             'search' => $search,
             'statusFilter' => $status,
+            'columnFilters' => $columnFilters,
+            'filterParams' => $activeFilters,
+            'isFiltered' => $activeFilters !== [],
             'roleCounts' => User::visible()->selectRaw('role_id, COUNT(*) as total')
                 ->groupBy('role_id')
                 ->pluck('total', 'role_id'),

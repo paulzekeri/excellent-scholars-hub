@@ -86,7 +86,19 @@ class ClassController extends Controller
             'subjectAssignments.tutor.user'
         );
 
-        $learners = Learner::with('user')->where('is_active', true)->get();
+        // Alphabetical, so "Enroll a Learner" is easy to scan. Sorted on the
+        // user's display name (case-insensitive), which is what the list shows.
+        $learners = Learner::with('user')
+            ->where('is_active', true)
+            ->get()
+            ->filter(function (Learner $learner) {
+                return $learner->user !== null;
+            })
+            ->sortBy(function (Learner $learner) {
+                return mb_strtolower($learner->user->name);
+            })
+            ->values();
+
         $tutors = Tutor::with('user')->where('is_active', true)->get();
         $subjects = Subject::orderBy('name')->get();
 
