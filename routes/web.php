@@ -108,6 +108,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,ceo'])->
     Route::post('/users/{user}/children', [AdminUserController::class, 'addChild'])->name('users.children.store');
     Route::post('/users/{user}/password-reset', [AdminUserController::class, 'sendPasswordReset'])->name('users.password-reset');
     Route::resource('classes', AdminClassController::class);
+    // On/off switch for "Some of our classes" on the public landing page.
+    Route::post('/classes/{class}/landing-page', [AdminClassController::class, 'toggleLanding'])->name('classes.landing.toggle');
     Route::post('/classes/{class}/enroll', [AdminClassController::class, 'enroll'])->name('classes.enroll');
     Route::delete('/classes/{class}/unenroll/{learner}', [AdminClassController::class, 'unenroll'])->name('classes.unenroll');
     // A class teaches several subjects; each subject has its own teacher.

@@ -33,6 +33,14 @@
                 <div><label class="block text-sm font-medium text-gray-700">Max Students <span class="text-gray-500 font-normal">(optional)</span></label><input type="number" min="1" name="max_students" placeholder="Leave blank for no limit" class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-blue-500 focus:border-blue-500"></div>
             </div>
             <div><label class="block text-sm font-medium text-gray-700">Description</label><textarea name="description" rows="3" class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-blue-500 focus:border-blue-500"></textarea></div>
+            <div class="flex items-start gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+                <input type="hidden" name="show_on_landing" value="0">
+                <input id="show_on_landing" type="checkbox" name="show_on_landing" value="1" {{ old('show_on_landing', 0) ? 'checked' : '' }} class="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                <label for="show_on_landing" class="text-sm text-gray-700">
+                    <span class="font-medium">Show this class on the landing page</span>
+                    <span class="block text-xs text-gray-500">Off by default — switch it on when you want it listed under “Some of our classes” on the public website. You can change this later from the classes list.</span>
+                </label>
+            </div>
             <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition"><i class="fas fa-save mr-1"></i> Create Class</button>
         </form>
     </div>

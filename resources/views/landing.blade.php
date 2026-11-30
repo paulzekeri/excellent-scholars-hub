@@ -239,7 +239,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto">
             <p class="text-xs uppercase tracking-[0.2em] text-accent font-bold">Programmes</p>
-            <h2 class="mt-3 font-display text-3xl font-extrabold text-[#0a2550] sm:text-4xl">Classes open for registration</h2>
+            <h2 class="mt-3 font-display text-3xl font-extrabold text-[#0a2550] sm:text-4xl">Some of our classes</h2>
             <p class="mt-3 text-gray-600">Small groups, subject specialists and a clear term-by-term plan for every learner.</p>
         </div>
 
@@ -247,7 +247,7 @@
             @forelse($programmes as $programme)
                 <div class="bg-[#EAF2FB] border border-blue-100 rounded-2xl shadow-sm hover:shadow-lg transition p-6">
                     <div class="flex items-center justify-between">
-                        <span class="bg-white text-[#0a2550] text-xs font-semibold px-3 py-1 rounded-full shadow-sm">{{ $programme->subject ?? 'General' }}</span>
+                        <span class="bg-white text-[#0a2550] text-xs font-semibold px-3 py-1 rounded-full shadow-sm">{{ \Illuminate\Support\Str::limit($programme->subjectSummary(), 40) }}</span>
                         <span class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-orange-700 shadow-sm">
                             <i class="fas fa-chalkboard"></i>
                         </span>
@@ -257,10 +257,6 @@
                     @if($programme->description)
                         <p class="text-sm text-gray-600 mt-3">{{ \Illuminate\Support\Str::limit($programme->description, 110) }}</p>
                     @endif
-                    <div class="mt-4 flex items-center justify-between text-sm text-gray-500">
-                        <span><i class="fas fa-user-tie mr-1"></i>{{ $programme->tutor->user->name ?? 'Tutor' }}</span>
-                        <span><i class="fas fa-users mr-1"></i>{{ $programme->learners()->count() }} enrolled</span>
-                    </div>
                     <a href="{{ route('register') }}" class="mt-5 inline-flex w-full items-center justify-center bg-accent hover:bg-orange-400 text-blue-950 font-semibold px-4 py-2.5 rounded-lg transition">
                         Register for this class
                     </a>

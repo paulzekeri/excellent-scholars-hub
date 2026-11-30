@@ -19,6 +19,20 @@
                 <p class="text-gray-600 mt-1">Code: <strong>{{ $class->code }}</strong></p>
                 <p class="text-gray-600">Subject: {{ $class->subjectSummary() }} | Grade: {{ $class->grade_level ?? 'All' }}</p>
                 <p class="text-gray-600">Lead Tutor: <strong>{{ $class->tutor->user->name ?? 'N/A' }}</strong></p>
+                <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                    <span class="text-gray-600">Landing page:</span>
+                    @if($class->show_on_landing)
+                        <span class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800"><i class="fas fa-eye mr-1"></i>Shown</span>
+                    @else
+                        <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600"><i class="fas fa-eye-slash mr-1"></i>Hidden</span>
+                    @endif
+                    <form action="{{ route('admin.classes.landing.toggle', $class) }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="text-xs font-semibold text-blue-700 hover:text-blue-900">
+                            {{ $class->show_on_landing ? 'Switch off' : 'Switch on' }}
+                        </button>
+                    </form>
+                </div>
                 <p class="text-gray-500 text-sm mt-2">{{ $class->description }}</p>
             </div>
             <div class="text-right">

@@ -13,12 +13,23 @@ class Classes extends Model
 
     protected $fillable = [
         'name', 'code', 'description', 'tutor_id', 'grade_level', 'grade_id', 'subject', 'max_students', 'is_active',
+        'show_on_landing',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'show_on_landing' => 'boolean',
         'max_students' => 'integer',
     ];
+
+    /**
+     * Classes the public landing page may advertise: running and switched on
+     * for the website. See Admin\ClassController::toggleLanding().
+     */
+    public function scopeShownOnLanding($query)
+    {
+        return $query->where('is_active', true)->where('show_on_landing', true);
+    }
 
     public function tutor()
     {

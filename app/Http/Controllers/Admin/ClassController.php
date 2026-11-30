@@ -15,8 +15,20 @@ use Illuminate\Support\Str;
 
 class ClassController extends Controller
 {
-    public function index()
+    /**
+     * Every class, with filters for the class name, a subject and a tutor.
+     *
+     * The tutor filter uses Classes::scopeTaughtBy(), so it finds the classes a
+     * tutor leads and the classes where they only take one subject. The subject
+     * filter matches the subject catalogue rows and the legacy `subject` column
+     * kept for classes saved before subjects were a separate list.
+     */
+    public function index(Request $request)
     {
+        $nameFilter = trim((string) $request->query('name'));
+        $subjectFilter = is_numeric($request->query('subject_id')) ? (int) $request->query('subject_id') : null;
+        $tutorFilter = is_numeric($request->query('tutor_id')) ? (int) $request->query('tutor_id') : null;
+
         // Subject rows are eager loaded so the list shows every subject without
         // a query per class.
         $classes = Classes::with([
@@ -25,10 +37,48 @@ class ClassController extends Controller
                 'subjectAssignments.tutor.user',
             ])
             ->withCount('learners')
-            ->latest()
-            ->paginate(10);
+            ->when($nameFilter !== '', function ($query) use ($nameFilter) {
+                $query->where('name', 'like', '%' . $nameFilter . '%');
+            })
+            ->when($subjectFilter, function ($query) use ($subjectFilter) {
+                $subjectName = optional(Subject::find($subjectFilter))->name;
 
-        return view('admin.classes.index', compact('classes'));
+                $query->where(function ($inner) use ($subjectFilter, $subjectName) {
+                    $inner->whereHas('subjectAssignments', function ($assignments) use ($subjectFilter) {
+                        $assignments->where('subject_id', $subjectFilter);
+                    });
+
+                    if ($subjectName !== null) {
+                        $inner->orWhere('subject', 'like', '%' . $subjectName . '%');
+                    }
+                });
+            })
+            ->when($tutorFilter, function ($query) use ($tutorFilter) {
+                $query->taughtBy($tutorFilter);
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $activeFilters = array_filter([
+            'name' => $nameFilter !== '' ? $nameFilter : null,
+            'subject_id' => $subjectFilter,
+            'tutor_id' => $tutorFilter,
+        ], function ($value) {
+            return $value !== null && $value !== '';
+        });
+
+        return view('admin.classes.index', [
+            'classes' => $classes,
+            'subjects' => Subject::orderBy('name')->get(),
+            'tutors' => Tutor::with('user')->get()->sortBy(function (Tutor $tutor) {
+                return mb_strtolower(optional($tutor->user)->name ?? '');
+            })->values(),
+            'nameFilter' => $nameFilter,
+            'subjectFilter' => $subjectFilter,
+            'tutorFilter' => $tutorFilter,
+            'isFiltered' => $activeFilters !== [],
+        ]);
     }
 
     public function create()
@@ -61,6 +111,9 @@ class ClassController extends Controller
             'subjects.*.tutor_id' => 'nullable|exists:tutors,id',
             'max_students' => 'nullable|integer|min:1',
             'description' => 'nullable|string',
+            // Omitted by older API clients, in which case the database default
+            // (shown) applies.
+            'show_on_landing' => 'nullable|boolean',
         ]);
 
         $validated['code'] = $this->generateCode($validated['code'] ?? null, $validated['name']);
@@ -134,6 +187,7 @@ class ClassController extends Controller
             'max_students' => 'nullable|integer|min:1',
             'description' => 'nullable|string',
             'is_active' => 'nullable|boolean',
+            'show_on_landing' => 'nullable|boolean',
         ]);
 
         if (empty($validated['code'])) {
@@ -160,6 +214,23 @@ class ClassController extends Controller
         });
 
         return redirect()->route('admin.classes.index')->with('success', 'Class updated successfully.');
+    }
+
+    /**
+     * Switch this class on or off for the public landing page.
+     *
+     * The class keeps running either way — this only controls whether it is
+     * advertised under "Some of our classes" on the website.
+     */
+    public function toggleLanding(Classes $class)
+    {
+        $shown = ! $class->show_on_landing;
+
+        $class->update(['show_on_landing' => $shown]);
+
+        return back()->with('success', $shown
+            ? $class->name . ' is now shown on the landing page.'
+            : $class->name . ' was switched off and no longer appears on the landing page.');
     }
 
     /**

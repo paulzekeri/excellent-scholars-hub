@@ -27,9 +27,11 @@ class HomeController extends Controller
         }
 
         // Public marketing page: sliders, programmes, testimonials, about, register.
+        // Only classes the school has switched on for the website are listed;
+        // see Admin\ClassController::toggleLanding().
         return view('landing', [
-            'programmes' => Classes::with('tutor.user')
-                ->where('is_active', true)
+            'programmes' => Classes::with('subjectAssignments.subject')
+                ->shownOnLanding()
                 ->orderBy('name')
                 ->take(6)
                 ->get(),

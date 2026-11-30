@@ -19,16 +19,23 @@ class LandingPageTest extends TestCase
 {
     use DatabaseTransactions;
 
+    private function makeUser(string $roleSlug, string $name): User
+    {
+        return User::create([
+            'name' => $name,
+            'email' => strtolower(preg_replace('/[^a-z0-9]+/i', '.', $name)) . '.' . uniqid() . '@example.com',
+            'password' => Hash::make('password123'),
+            'role_id' => Role::where('slug', $roleSlug)->firstOrFail()->id,
+            'is_active' => true,
+        ]);
+    }
+
     private function makeTutor(): Tutor
     {
-        $user = User::create([
-            'name' => 'Landing Tutor',
-            'email' => 'landing.tutor.' . uniqid() . '@example.com',
-            'password' => Hash::make('password123'),
-            'role_id' => Role::where('slug', 'tutor')->firstOrFail()->id,
+        return Tutor::create([
+            'user_id' => $this->makeUser('tutor', 'Landing Tutor')->id,
+            'is_active' => true,
         ]);
-
-        return Tutor::create(['user_id' => $user->id]);
     }
 
     public function test_guests_see_the_landing_page_with_a_closed_header(): void
@@ -36,7 +43,7 @@ class LandingPageTest extends TestCase
         $html = $this->get('/')
             ->assertOk()
             ->assertSee('Learning that fits your child')
-            ->assertSee('Classes open for registration')
+            ->assertSee('Some of our classes')
             ->assertSee('From registration to results in four steps')
             ->assertSee('Ready to join the next term?')
             ->assertSee(route('login'), false)
@@ -84,6 +91,7 @@ class LandingPageTest extends TestCase
             'code' => 'ENG-' . uniqid(),
             'tutor_id' => $tutor->id,
             'is_active' => true,
+            'show_on_landing' => true,
         ]);
 
         Classes::create([
@@ -98,5 +106,90 @@ class LandingPageTest extends TestCase
             ->assertSee('JSS1 English Mastery')
             ->assertDontSee('Retired Draft Class')
             ->assertSee('Register for this class');
+    }
+
+    public function test_the_landing_switch_hides_a_class_without_closing_it(): void
+    {
+        $tutor = $this->makeTutor();
+
+        Classes::create([
+            'name' => 'Advertised Class',
+            'code' => 'ADV-' . uniqid(),
+            'tutor_id' => $tutor->id,
+            'is_active' => true,
+            'show_on_landing' => true,
+        ]);
+
+        Classes::create([
+            'name' => 'Internal Remedial Group',
+            'code' => 'REM-' . uniqid(),
+            'tutor_id' => $tutor->id,
+            'is_active' => true,
+            'show_on_landing' => false,
+        ]);
+
+        // No switch value at all: the database default must keep it hidden.
+        Classes::create([
+            'name' => 'Unpublished Draft Class',
+            'code' => 'DRF-' . uniqid(),
+            'tutor_id' => $tutor->id,
+            'is_active' => true,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Advertised Class')
+            ->assertDontSee('Internal Remedial Group')
+            ->assertDontSee('Unpublished Draft Class')
+            // The public cards no longer name the tutor or the class size.
+            ->assertDontSee('Landing Tutor')
+            ->assertDontSee('enrolled');
+    }
+
+    public function test_an_administrator_can_switch_a_class_on_and_off_the_landing_page(): void
+    {
+        $admin = $this->makeUser('admin', 'Classes Admin');
+        $tutor = $this->makeTutor();
+
+        $class = Classes::create([
+            'name' => 'Marketing Class',
+            'code' => 'MKT-' . uniqid(),
+            'tutor_id' => $tutor->id,
+            'is_active' => true,
+            'show_on_landing' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.classes.index'))
+            ->assertOk()
+            ->assertSee('Landing Page')
+            ->assertSee(route('admin.classes.landing.toggle', $class), false);
+
+        // Switch off: the class keeps running but leaves the public page.
+        $this->actingAs($admin)
+            ->post(route('admin.classes.landing.toggle', $class))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertFalse($class->fresh()->show_on_landing);
+
+        auth()->logout();
+        // Drop the flash message from the switch action so the page only shows
+        // what a real visitor would see.
+        $this->flushSession();
+
+        $this->get('/')->assertOk()->assertDontSee('Marketing Class');
+
+        // Switch back on.
+        $this->actingAs($admin)
+            ->post(route('admin.classes.landing.toggle', $class))
+            ->assertRedirect();
+
+        $this->assertTrue($class->fresh()->show_on_landing);
+
+        auth()->logout();
+        $this->flushSession();
+
+        $this->get('/')->assertOk()->assertSee('Marketing Class');
     }
 }
