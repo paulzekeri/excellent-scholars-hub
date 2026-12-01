@@ -148,7 +148,7 @@ class ClassSchedule extends Model
         $labels = [
             'google_meet' => 'Google Meet',
             'zoom' => 'Zoom',
-            'jitsi' => 'Automatic video room',
+            'jitsi' => 'Jitsi Meet',
         ];
 
         return $labels[$this->meeting_platform] ?? 'No platform';

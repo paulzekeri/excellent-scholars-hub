@@ -12,7 +12,9 @@ use App\Models\LearningMaterial;
 use App\Models\Tutor;
 use App\Services\ClassScheduleService;
 use App\Services\ViewerTimeZone;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class ScheduleController extends Controller
@@ -394,5 +396,159 @@ class ScheduleController extends Controller
         return redirect()
             ->route('admin.schedules.index', ['week' => $week])
             ->with('success', 'Schedule deleted successfully.');
+    }
+
+    /**
+     * Cleanup for the sessions created before the meeting link was compulsory:
+     * nobody can join them, so learners see a lesson with no Join button.
+     * Administrators pick a class and/or a date range, review exactly what
+     * matches, and delete the whole set in one deliberate step.
+     */
+    public function withoutLinks(Request $request)
+    {
+        $filters = $this->cleanupFilters($request);
+
+        // The table is a readable sample; the count is the truth.
+        $sessions = $this->linklessQuery($filters)
+            ->orderBy('start_time')
+            ->limit(200)
+            ->get();
+
+        return view('admin.schedules.without-links', [
+            'classes' => Classes::orderBy('name')->get(),
+            'sessions' => $sessions,
+            'matchedSessions' => $this->linklessQuery($filters)->count(),
+            'totalLinkless' => $this->linklessQuery([])->count(),
+            'filters' => $filters,
+        ]);
+    }
+
+    /**
+     * Delete the sessions the cleanup screen is showing. The filters are
+     * re-validated and the rows re-selected here, so a hand-edited request can
+     * never reach a session that has a link, a completed session, or one outside
+     * the chosen range.
+     */
+    public function destroyWithoutLinks(Request $request)
+    {
+        $request->validate(
+            ['confirm' => 'accepted'],
+            ['confirm.accepted' => 'Tick the confirmation box before deleting these sessions.']
+        );
+
+        $filters = $this->cleanupFilters($request);
+
+        if ($filters['class_id'] === null && $filters['from'] === null && $filters['to'] === null) {
+            return redirect()
+                ->route('admin.schedules.without-links')
+                ->with('error', 'Choose a class or a date range first — a cleanup always needs a scope.');
+        }
+
+        $ids = $this->linklessQuery($filters)->pluck('id');
+
+        if ($ids->isEmpty()) {
+            return redirect()
+                ->route('admin.schedules.without-links', array_filter($filters))
+                ->with('error', 'No session matches those filters, so nothing was deleted.');
+        }
+
+        // Attendance rows belong to their session and are removed with it (the
+        // foreign key cascades), which is why completed sessions are never
+        // swept up here — they count on the monthly tutor report.
+        DB::transaction(function () use ($ids) {
+            foreach ($ids->chunk(200) as $chunk) {
+                ClassSchedule::whereIn('id', $chunk->all())->delete();
+            }
+        });
+
+        ActivityLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'schedule.cleanup',
+            'description' => 'Deleted ' . $ids->count() . ' session(s) without a meeting link'
+                . ($filters['class_id'] ? ' for class #' . $filters['class_id'] : '')
+                . ($filters['from'] ? ' from ' . $filters['from'] : '')
+                . ($filters['to'] ? ' to ' . $filters['to'] : '') . '.',
+            'model_type' => ClassSchedule::class,
+            'properties' => ['count' => $ids->count()] + $filters,
+        ]);
+
+        return redirect()
+            ->route('admin.schedules.without-links', array_filter($filters))
+            ->with('success', $ids->count() . ' session' . ($ids->count() === 1 ? '' : 's')
+                . ' without a meeting link deleted — they are gone from the learners\' timetables.');
+    }
+
+    /**
+     * The filters the cleanup screen accepts. The dates are typed on the
+     * viewer's clock, so they are converted before touching the stored
+     * start_time (the same rule the schedules list uses).
+     *
+     * @return array{class_id: string|null, from: string|null, to: string|null}
+     */
+    private function cleanupFilters(Request $request): array
+    {
+        // Opening the screen with no filters at all applies the sensible default:
+        // everything linkless from today until the end of next year (the span the
+        // tutors filled in before the link was compulsory). Sending the fields
+        // empty — the "Clear" link does — shows every linkless session instead.
+        if (! $request->exists('class_id') && ! $request->exists('from') && ! $request->exists('to')) {
+            $today = now(ViewerTimeZone::name());
+
+            return [
+                'class_id' => null,
+                'from' => $today->toDateString(),
+                'to' => $today->copy()->addYear()->endOfYear()->toDateString(),
+            ];
+        }
+
+        $validated = $request->validate([
+            'class_id' => 'nullable|integer|exists:classes,id',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
+        ]);
+
+        $from = $validated['from'] ?? null;
+        $to = $validated['to'] ?? null;
+
+        if ($from && $to && Carbon::parse($to)->lessThan(Carbon::parse($from))) {
+            throw ValidationException::withMessages([
+                'to' => 'The end date must be on or after the start date.',
+            ]);
+        }
+
+        return [
+            'class_id' => isset($validated['class_id']) ? (string) $validated['class_id'] : null,
+            'from' => $from,
+            'to' => $to,
+        ];
+    }
+
+    /**
+     * Sessions nobody can join: no meeting link at all, and never completed.
+     *
+     * @param  array{class_id: string|null, from: string|null, to: string|null}  $filters
+     * @return \Illuminate\Database\Eloquent\Builder<ClassSchedule>
+     */
+    private function linklessQuery(array $filters)
+    {
+        return ClassSchedule::query()
+            ->with('class', 'classSubject.subject', 'tutor.user')
+            ->where('status', '!=', 'completed')
+            ->where(function ($query) {
+                $query->whereNull('meeting_link')->orWhere('meeting_link', '');
+            })
+            ->when($filters['class_id'] ?? null, function ($query, $classId) {
+                $query->where('class_id', (int) $classId);
+            })
+            ->when($filters['from'] ?? null, function ($query, $from) {
+                $query->where('start_time', '>=', ClassScheduleService::storedTime(
+                    Carbon::parse($from, ViewerTimeZone::name())->startOfDay()
+                ));
+            })
+            ->when($filters['to'] ?? null, function ($query, $to) {
+                $query->where('start_time', '<=', ClassScheduleService::storedTime(
+                    Carbon::parse($to, ViewerTimeZone::name())->endOfDay()
+                ));
+            });
     }
 }

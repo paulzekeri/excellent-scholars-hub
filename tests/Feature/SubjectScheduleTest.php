@@ -215,6 +215,7 @@ class SubjectScheduleTest extends TestCase
             'title' => 'Physics lesson',
             'start_time' => '2026-11-23 11:00:00',
             'end_time' => '2026-11-23 12:00:00',
+            'meeting_link' => 'https://meet.google.com/ada-physics-room',
         ])->assertRedirect(route('tutor.schedules.index'))->assertSessionHas('success');
 
         $this->assertDatabaseHas('class_schedules', [
@@ -229,6 +230,7 @@ class SubjectScheduleTest extends TestCase
             'title' => 'Not my subject',
             'start_time' => '2026-11-23 13:00:00',
             'end_time' => '2026-11-23 14:00:00',
+            'meeting_link' => 'https://meet.google.com/not-my-subject',
         ])->assertSessionHasErrors('class_subject_id');
 
         $this->assertSame(1, ClassSchedule::where('class_id', $class->id)->count());

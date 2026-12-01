@@ -95,7 +95,9 @@ class ScheduleController extends Controller
                 Rule::exists('classes', 'id')->whereIn('id', Classes::idsTaughtBy($tutor->id)),
             ],
             'title' => 'required|string|max:255',
-            'meeting_link' => 'nullable|url',
+            // A scheduled class is a video lesson, so the tutor must supply the
+            // room the learners will join. Nothing is generated automatically.
+            'meeting_link' => 'required|url|max:255',
             'meeting_platform' => 'nullable|in:google_meet,zoom,jitsi',
             'description' => 'nullable|string',
             // A tutor can set the Monday lesson once and repeat it every week,
@@ -127,6 +129,74 @@ class ScheduleController extends Controller
             : 'Schedule created successfully.';
 
         return redirect()->route('tutor.schedules.index')->with('success', $message);
+    }
+
+    /**
+     * Change the time or the video link of one of this tutor's own sessions.
+     *
+     * Only those two things are editable: class, subject, teacher, title and
+     * description stay exactly as the school set them, so a lesson can never be
+     * quietly moved to another class or handed to another teacher here.
+     */
+    public function edit(ClassSchedule $schedule)
+    {
+        $this->ensureOwnSchedule($schedule);
+
+        $schedule->load('class', 'classSubject.subject');
+
+        return view('tutor.schedules.edit', ['schedule' => $schedule]);
+    }
+
+    public function update(Request $request, ClassSchedule $schedule)
+    {
+        $this->ensureOwnSchedule($schedule);
+
+        // A completed session already counts on the monthly tutor report, so its
+        // date must not move afterwards. The school office can still correct it.
+        if ($schedule->isCompleted()) {
+            return redirect()
+                ->route('tutor.schedules.index', ['week' => $schedule->startInViewerTimeZone()->toDateString()])
+                ->with('error', 'This session is already marked as completed, so its time and meeting link can no longer be changed. Ask the school office if it needs correcting.');
+        }
+
+        $validated = $request->validate([
+            'start_time' => 'required|date',
+            'end_time' => 'required|date|after:start_time',
+            'meeting_link' => 'required|url|max:255',
+        ]);
+
+        // Only these three columns are written, whatever else is posted.
+        $schedule->update([
+            'start_time' => $validated['start_time'],
+            'end_time' => $validated['end_time'],
+            'meeting_link' => $validated['meeting_link'],
+        ]);
+
+        ActivityLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'schedule.updated',
+            'description' => 'Tutor changed the time and meeting link of "' . $schedule->title . '".',
+            'model_type' => ClassSchedule::class,
+            'model_id' => $schedule->id,
+        ]);
+
+        // Land back on the week the session now belongs to, so a lesson moved to
+        // another week is still in front of the tutor after saving.
+        return redirect()
+            ->route('tutor.schedules.index', ['week' => $schedule->startInViewerTimeZone()->toDateString()])
+            ->with('success', 'Session updated — the class now sees the new time and meeting link.');
+    }
+
+    /** A tutor may only touch the sessions that are their own. */
+    private function ensureOwnSchedule(ClassSchedule $schedule): void
+    {
+        $tutor = auth()->user()->tutor;
+
+        abort_unless(
+            $tutor && (int) $schedule->tutor_id === (int) $tutor->id,
+            403,
+            'You can only change your own class sessions.'
+        );
     }
 
     public function markCompleted(ClassSchedule $schedule)

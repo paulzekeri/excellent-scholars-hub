@@ -477,6 +477,27 @@ All six items are implemented and verified. New/updated tests:
   `tests/Feature/ProgressiveWebAppTest.php` (manifest, icons, install button,
   worker handlers).
 
+### R9 — a tutor edits the time and the video link; the link is required
+
+- New `Tutor\ScheduleController::edit()` / `update()` behind `tutor.schedules.edit|update`: the form carries only
+  **Start Time**, **End Time** and **Meeting Link**. Class, subject, teacher, title, description and status are
+  shown read-only and the controller writes only those columns, so a posted `class_id`, `tutor_id`, `title` or
+  `status` is ignored. `ensureOwnSchedule()` answers 403 for another tutor's session, a **Completed** session is
+  locked (its date already counts on the monthly tutor report — the school office can still correct it), and the
+  change is logged as `schedule.updated`. The pencil sits beside *Attendance* on both the week and
+  *All schedules* tables, and saving returns to the week the session now falls in. Times are still typed on the
+  school clock, like the create form. Tests: `tests/Feature/TutorScheduleEditTest.php`.
+- `POST /tutor/schedules` now requires the meeting link (`required|url|max:255`, was `nullable|url`), the create
+  form marks the field required and the *"leave this blank … a free Jitsi Meet link is generated"* instruction is
+  removed. The automatic room remains on the admin form, which is unchanged.
+- **Cleanup screen for the linkless backlog** (the sessions tutors created before the rule): *Schedules →
+  Sessions without a link* (`admin.schedules.without-links`). Class + date-range filters (today → end of next year
+  by default), preview of the matches, then one DELETE that re-selects the rows on the server. Only
+  `meeting_link` null/blank rows are ever reachable, **completed sessions are skipped** (they already count on the
+  tutor report), attendance cascades with its session, a scope is required, a confirmation box is mandatory, the
+  run is logged as `schedule.cleanup`, and the schedules list flags linkless rows with a **No link** badge.
+  Tests: `tests/Feature/AdminScheduleCleanupTest.php`.
+
 ### Documentation
 
 - In-app **Help → What's new in this release**: rows updated for Fees, Learning goals and Classes, new rows for

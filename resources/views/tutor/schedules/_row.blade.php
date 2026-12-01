@@ -25,6 +25,8 @@
     <td class="px-6 py-4 text-sm space-x-2">
         <a href="{{ route('tutor.attendance.index', $schedule) }}" class="text-blue-600 hover:text-blue-800"><i class="fas fa-check-circle"></i> Attendance</a>
         @if($schedule->status != 'completed')
+        {{-- The lesson moved or the video room changed: the tutor fixes it here without the school. --}}
+        <a href="{{ route('tutor.schedules.edit', $schedule) }}" class="text-blue-600 hover:text-blue-800"><i class="fas fa-edit"></i> Edit</a>
         <form action="{{ route('tutor.schedules.complete', $schedule) }}" method="POST" class="inline" onsubmit="return confirmComplete(this, '{{ $schedule->end_time->toIso8601String() }}')">@csrf<button type="submit" class="text-green-600 hover:text-green-800"><i class="fas fa-check"></i> Complete</button></form>
         @endif
         @if($schedule->meeting_link)<a href="{{ $schedule->meeting_link }}" target="_blank" class="text-blue-600 hover:text-blue-800"><i class="fas fa-video"></i> Join</a>@endif

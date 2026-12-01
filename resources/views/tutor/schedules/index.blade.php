@@ -13,6 +13,9 @@
                 @endif
             </p>
             @include('partials.schedule-timezone-note')
+            <p class="text-xs text-gray-500">
+                <i class="fas fa-edit mr-1"></i>If a lesson moves or the video link changes, use <strong class="text-gray-700">Edit</strong> on the session row &mdash; you can change the time and the meeting link yourself.
+            </p>
         </div>
         <a href="{{ route('tutor.schedules.create') }}" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"><i class="fas fa-plus mr-1"></i> New Schedule</a>
     </div>

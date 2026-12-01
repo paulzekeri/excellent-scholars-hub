@@ -113,7 +113,7 @@ class WeeklySlotScheduleTest extends TestCase
             'class_id' => $class->id,
             'title' => 'Two day class',
             'meeting_platform' => 'jitsi',
-            'meeting_link' => '',
+            'meeting_link' => 'https://meet.jit.si/esh-two-day-class',
             'repeat' => 'weekly',
             'repeats_from' => '2026-11-02',
             'repeat_until' => '2026-11-08',

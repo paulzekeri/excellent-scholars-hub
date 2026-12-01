@@ -16,7 +16,10 @@
             </p>
             @include('partials.schedule-timezone-note')
         </div>
-        <a href="{{ route('admin.schedules.create') }}" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"><i class="fas fa-plus mr-1"></i> New Schedule</a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.schedules.without-links') }}" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm hover:bg-gray-200 transition" title="Sessions nobody can join — review and delete them in bulk"><i class="fas fa-unlink mr-1"></i> Sessions without a link</a>
+            <a href="{{ route('admin.schedules.create') }}" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition"><i class="fas fa-plus mr-1"></i> New Schedule</a>
+        </div>
     </div>
 
     @if($scope === 'week')

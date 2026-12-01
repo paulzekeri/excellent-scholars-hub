@@ -13,6 +13,10 @@
         @if($schedule->isRecurring())
             <span class="ml-2 px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-blue-100 text-blue-800" title="{{ $schedule->seriesLabel() }}">Weekly</span>
         @endif
+        @if(! $schedule->meeting_link)
+            {{-- Learners get no Join button without a link: the cleanup screen sweeps these up. --}}
+            <span class="ml-2 px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-orange-100 text-orange-900" title="No meeting link — learners cannot join this session">No link</span>
+        @endif
     </td>
     <td class="px-6 py-4 text-sm">
         {{ $schedule->class->name }}

@@ -122,6 +122,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,ceo'])->
     // Grade levels behind every grade dropdown (registration, users, bookings).
     Route::resource('grades', AdminGradeController::class)->except(['show', 'create', 'edit']);
 
+    // Cleanup for the sessions created before the meeting link was compulsory:
+    // learners cannot join them, so they are reviewed and deleted in bulk. These
+    // literal paths must be registered before the resource, or `show` would
+    // swallow them as {schedule}.
+    Route::get('/schedules/without-links', [AdminScheduleController::class, 'withoutLinks'])->name('schedules.without-links');
+    Route::delete('/schedules/without-links', [AdminScheduleController::class, 'destroyWithoutLinks'])->name('schedules.without-links.destroy');
+
     Route::resource('schedules', AdminScheduleController::class);
     Route::post('/schedules/{schedule}/complete', [AdminScheduleController::class, 'markCompleted'])->name('schedules.complete');
     Route::post('/schedules/{schedule}/reopen', [AdminScheduleController::class, 'reopen'])->name('schedules.reopen');
@@ -211,7 +218,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,ceo'])->
 Route::prefix('tutor')->name('tutor.')->middleware(['auth', 'role:tutor'])->group(function () {
     Route::get('/dashboard', [TutorDashboard::class, 'index'])->name('dashboard');
     
-    Route::resource('schedules', TutorScheduleController::class)->only(['index', 'create', 'store']);
+    // Tutors may also change the time and the video link of their own sessions
+    // (nothing else on the row), so a lesson that moves does not need the school.
+    Route::resource('schedules', TutorScheduleController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::post('/schedules/{schedule}/complete', [TutorScheduleController::class, 'markCompleted'])->name('schedules.complete');
     
     Route::get('/schedules/{schedule}/attendance', [TutorAttendanceController::class, 'index'])->name('attendance.index');

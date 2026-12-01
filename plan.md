@@ -320,3 +320,33 @@
 - [x] **Documentation** — in-app user guide (What's New + Classes/Schedules/Fees/Learning goals sections),
       `PLAN_CLIENT_ADDITIONS.md` (Round 2) and this phase. Full suite: **225 passing**
 
+## Phase 13: Client Review of 1 December 2026
+
+- [x] **Tutors edit the time and the video link of their own sessions** — `tutor.schedules.edit` /
+      `tutor.schedules.update` (the tutor resource now also ships `edit`, `update`) open a small form with
+      **Start Time**, **End Time** and **Meeting Link** only. The title, class, subject, teacher, description and
+      status are printed read-only and are never written back, so a hand-crafted request cannot move the lesson
+      to another class or mark it completed. `ensureOwnSchedule()` answers 403 for another tutor's row, a session
+      that is already **Completed** is locked (it already counts on the monthly tutor report — the school office
+      can still correct it), and the change is written to `ActivityLog` as `schedule.updated`. The pencil
+      (**Edit**) sits next to *Attendance* on both the week and *All schedules* tables, and saving lands back on
+      the week the session now belongs to. Tests: `TutorScheduleEditTest`
+- [x] **The meeting link is compulsory when a tutor schedules a class** — `tutor.schedules.store` validates
+      `meeting_link` as `required|url|max:255` (was `nullable|url`), the field is marked `required` on the form,
+      and the *"Leave this blank with Automatic video room selected and a free Jitsi Meet link is generated for
+      you"* paragraph is gone, replaced by the instruction to paste the real Meet / Zoom / Jitsi room. The
+      automatic room itself stays on the admin form, which is unchanged. Tests: `TutorScheduleEditTest`,
+      `SubjectScheduleTest`, `WeeklySlotScheduleTest`
+- [x] **Bulk cleanup for sessions without a meeting link** — Academics → Schedules → **Sessions without a link**
+      (`admin.schedules.without-links`, GET preview + DELETE), for the thousands of sessions the tutors created before
+      the link was compulsory. Filters: class + date range (defaults to today → end of next year). The screen only
+      ever shows sessions with a **null/blank** `meeting_link`, never lists a **completed** one (it already counts on
+      the monthly tutor report), prints the match count and the first 200 rows, and deletes in chunks inside a
+      transaction after a mandatory confirmation box. A scope (class or dates) is required, the rows are re-selected
+      on the server so a hand-edited request cannot reach anything else, attendance rows cascade with their session,
+      and the run is recorded as `schedule.cleanup` in the activity log. The Schedules list also flags linkless rows
+      with a **No link** badge and links to the screen. Tests: `AdminScheduleCleanupTest`
+- [x] **Documentation** — the in-app user guide (tutor Schedules section) states that the link is required and
+      explains the time/link edit; `PLAN_CLIENT_ADDITIONS.md` (R9) and this phase list the same changes.
+
+
