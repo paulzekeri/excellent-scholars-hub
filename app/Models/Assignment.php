@@ -48,4 +48,14 @@ class Assignment extends Model
     {
         return $this->imagePaths() !== [];
     }
+
+    /**
+     * True when an attachment is a PDF. The column is still called `images`
+     * from when only pictures were allowed, so the lists ask this before
+     * rendering a thumbnail — a PDF has no thumbnail and needs its own chip.
+     */
+    public static function isPdf(string $path): bool
+    {
+        return strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'pdf';
+    }
 }

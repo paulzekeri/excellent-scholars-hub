@@ -511,6 +511,16 @@ All six items are implemented and verified. New/updated tests:
   chosen class is ignored rather than returning an empty page, and the table shows a **Tutor** column.
   Tests: `tests/Feature/AdminAttendanceFilterTest.php`.
 
+### R11 — assignments: PDFs for the tutor's attachment and the learner's submission
+
+- Tutor attachment: `images.*` is `file|mimes:jpg,jpeg,png,webp,pdf|max:10240` (was image-only, 2 MB), the field is
+  labelled **Attachments** and accepts `.pdf` in the picker. `Assignment::isPdf()` plus
+  `partials/assignment-attachments.blade.php` show pictures as thumbnails and a PDF as a PDF badge on the learner
+  cards, the tutor list and admin oversight.
+- Learner submission: `file` is now an allowlist that includes **PDF** (plus doc/docx, ppt/pptx, xls/xlsx,
+  odt/ods, rtf, txt, jpg/jpeg/png/gif/webp/heic, zip) up to 100 MB, with friendly messages; the form lists the
+  formats and shows the error instead of failing silently. Tests: `tests/Feature/AssignmentFileTypeTest.php`.
+
 ### Documentation
 
 - In-app **Help → What's new in this release**: rows updated for Fees, Learning goals and Classes, new rows for

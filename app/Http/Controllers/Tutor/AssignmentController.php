@@ -43,8 +43,14 @@ class AssignmentController extends Controller
             'description' => 'nullable|string',
             'due_date' => 'required|date',
             'total_points' => 'integer|min:1',
+            // Up to six attachments: pictures for a diagram, or the worksheet as
+            // a PDF. The column is still called `images` from the picture-only days.
             'images' => 'nullable|array|max:6',
-            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
+            'images.*' => 'file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
+        ], [
+            'images.max' => 'Attach at most 6 files to one assignment.',
+            'images.*.mimes' => 'Each attachment must be a JPG, PNG or WebP picture, or a PDF.',
+            'images.*.max' => 'Each attachment must be 10 MB or smaller.',
         ]);
 
         // Pictures are optional; each is stored on the public disk.

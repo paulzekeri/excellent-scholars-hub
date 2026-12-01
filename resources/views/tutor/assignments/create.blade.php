@@ -14,9 +14,11 @@
             </div>
             <div><label class="block text-sm font-medium text-gray-700">Description</label><textarea name="description" rows="5" class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-blue-500 focus:border-blue-500">{{ old('description') }}</textarea></div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Pictures (optional)</label>
-                <input type="file" name="images[]" accept="image/*" multiple class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:ring-blue-500 focus:border-blue-500">
-                <p class="text-xs text-gray-500 mt-1">Up to 6 images (JPG, PNG or WebP, 2 MB each). They appear with the assignment for learners, parents and administrators.</p>
+                <label class="block text-sm font-medium text-gray-700">Attachments (optional)</label>
+                <input type="file" name="images[]" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" multiple class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 text-sm focus:ring-blue-500 focus:border-blue-500">
+                <p class="text-xs text-gray-500 mt-1">Up to 6 files &mdash; JPG, PNG or WebP pictures, or a PDF worksheet (10 MB each). They appear with the assignment for learners, parents and administrators.</p>
+                @error('images')<p class="mt-1 text-xs text-orange-700">{{ $message }}</p>@enderror
+                @error('images.*')<p class="mt-1 text-xs text-orange-700">{{ $message }}</p>@enderror
             </div>
             <button type="submit" class="bg-blue-700 text-white px-6 py-3 rounded-lg hover:bg-blue-800 transition"><i class="fas fa-save mr-1"></i> Create Assignment</button>
         </form>

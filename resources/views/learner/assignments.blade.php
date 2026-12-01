@@ -17,12 +17,8 @@
             </div>
             @if($assignment->description)<p class="text-sm text-gray-600 mt-3">{{ Str::limit($assignment->description, 100) }}</p>@endif
             @if($assignment->hasImages())
-                <div class="mt-3 flex flex-wrap gap-2">
-                    @foreach($assignment->imagePaths() as $image)
-                        <a href="{{ Storage::url($image) }}" target="_blank" rel="noopener" title="Open picture">
-                            <img src="{{ Storage::url($image) }}" alt="{{ $assignment->title }} picture" class="h-16 w-16 object-cover rounded-lg border border-gray-200 hover:ring-2 hover:ring-blue-400">
-                        </a>
-                    @endforeach
+                <div class="mt-3">
+                    @include('partials.assignment-attachments', ['assignment' => $assignment, 'size' => 'h-16 w-16'])
                 </div>
             @endif
             @php $submission = $assignment->submissions->where('learner_id', auth()->user()->learner->id)->first(); @endphp

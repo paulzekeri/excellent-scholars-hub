@@ -897,7 +897,7 @@
                         </li>
                         <li class="flex items-start gap-2 text-sm">
                             <span class="text-blue-600 font-bold">3.</span>
-                            <span class="text-gray-600">Fill in: <strong>Title</strong>, <strong>Description</strong>, select the <strong>Class</strong>, set <strong>Due Date</strong>, and <strong>Total Points</strong>. Under <strong>Pictures</strong> you can attach up to <strong>six images</strong> (JPG, PNG or WebP, 2 MB each).</span>
+                            <span class="text-gray-600">Fill in: <strong>Title</strong>, <strong>Description</strong>, select the <strong>Class</strong>, set <strong>Due Date</strong>, and <strong>Total Points</strong>. Under <strong>Attachments</strong> you can add up to <strong>six files</strong> &mdash; JPG, PNG or WebP pictures, or a <strong>PDF</strong> worksheet (10 MB each).</span>
                         </li>
                         <li class="flex items-start gap-2 text-sm">
                             <span class="text-blue-600 font-bold">4.</span>
@@ -906,7 +906,7 @@
                     </ol>
 
                     <div class="info-box mb-4">
-                        <p class="text-sm text-gray-700"><strong>📷 Pictures:</strong> the thumbnails appear on the learners' assignment cards, in your assignment list and in administrator oversight.</p>
+                        <p class="text-sm text-gray-700"><strong>📎 Attachments:</strong> pictures appear as thumbnails and a PDF appears as a PDF badge, on the learners' assignment cards, in your assignment list and in administrator oversight.</p>
                     </div>
 
                     <p class="font-medium text-gray-700 mb-2">To grade submissions:</p>
@@ -1077,7 +1077,7 @@
                         </li>
                         <li class="flex items-start gap-2 text-sm">
                             <span class="text-blue-600 font-bold">4.</span>
-                            <span class="text-gray-600">Upload your <strong>file</strong> and optionally add <strong>Notes</strong>.</span>
+                            <span class="text-gray-600">Upload your <strong>file</strong> and optionally add <strong>Notes</strong>. A <strong>PDF</strong> is fine &mdash; as are Word, PowerPoint, Excel, text files, a photo of your page or a ZIP &mdash; up to 100 MB.</span>
                         </li>
                         <li class="flex items-start gap-2 text-sm">
                             <span class="text-blue-600 font-bold">5.</span>

@@ -18,12 +18,8 @@
                         <td class="px-6 py-4 text-sm font-medium">
                             {{ $assignment->title }}
                             @if($assignment->hasImages())
-                                <div class="mt-1 flex gap-1">
-                                    @foreach($assignment->imagePaths() as $image)
-                                        <a href="{{ Storage::url($image) }}" target="_blank" rel="noopener" title="Open picture">
-                                            <img src="{{ Storage::url($image) }}" alt="Assignment picture" class="h-8 w-8 object-cover rounded border border-gray-200">
-                                        </a>
-                                    @endforeach
+                                <div class="mt-1">
+                                    @include('partials.assignment-attachments', ['assignment' => $assignment, 'size' => 'h-8 w-8'])
                                 </div>
                             @endif
                         </td>

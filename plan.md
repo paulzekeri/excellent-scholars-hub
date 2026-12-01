@@ -346,6 +346,13 @@
       on the server so a hand-edited request cannot reach anything else, attendance rows cascade with their session,
       and the run is recorded as `schedule.cleanup` in the activity log. The Schedules list also flags linkless rows
       with a **No link** badge and links to the screen. Tests: `AdminScheduleCleanupTest`
+- [x] **PDFs on both sides of the assignment flow** — a tutor may now attach a **PDF** beside the pictures
+      (`images.*` changed from `image|mimes:jpg,jpeg,png,webp|max:2048` to
+      `file|mimes:jpg,jpeg,png,webp,pdf|max:10240`, label renamed *Attachments*), and `partials/assignment-attachments`
+      renders pictures as thumbnails but a PDF as a **PDF badge** on the learner cards, tutor list and admin oversight
+      (instead of a broken `<img>`). A learner's submission is now an explicit allowlist that includes **PDF** (Word,
+      PowerPoint, Excel, OpenDocument, RTF, text, images, HEIC and ZIP too) up to 100 MB; `.exe`/scripts are refused,
+      and both forms show the allowed formats and their validation errors. Tests: `AssignmentFileTypeTest`
 - [x] **Admin attendance: a tutor filter beside the class filter** — Academics → Attendance now accepts
       `?tutor_id=` alongside `?class_id=` (both survive pagination through `withQueryString()`), and
       `/attendance/class/{id}` keeps the tutor when it is passed. The tutor list narrows to the class's own

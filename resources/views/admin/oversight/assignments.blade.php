@@ -49,12 +49,8 @@
                     @if($assignment->description)
                         <p class="text-gray-600 text-sm mb-4">{{ Str::limit($assignment->description, 200) }}</p>
                 @if($assignment->hasImages())
-                    <div class="mb-4 flex flex-wrap gap-2">
-                        @foreach($assignment->imagePaths() as $image)
-                            <a href="{{ Storage::url($image) }}" target="_blank" rel="noopener" title="Open picture">
-                                <img src="{{ Storage::url($image) }}" alt="Assignment picture" class="h-14 w-14 object-cover rounded-lg border border-gray-200">
-                            </a>
-                        @endforeach
+                    <div class="mb-4">
+                        @include('partials.assignment-attachments', ['assignment' => $assignment, 'size' => 'h-14 w-14'])
                     </div>
                 @endif
                     @endif

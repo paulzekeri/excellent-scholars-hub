@@ -48,8 +48,14 @@ class AssignmentController extends Controller
         }
 
         $request->validate([
-            'file' => 'required|file|max:102400',
+            // A learner's work is usually a PDF, Word/PowerPoint file or a photo
+            // of the page. The allowlist keeps executables and scripts out.
+            'file' => 'required|file|mimes:pdf,doc,docx,ppt,pptx,xls,xlsx,odt,ods,rtf,txt,jpg,jpeg,png,gif,webp,heic,zip|max:102400',
             'notes' => 'nullable|string|max:1000',
+        ], [
+            'file.required' => 'Choose the file you want to submit.',
+            'file.mimes' => 'Upload a PDF, Word, PowerPoint, Excel, text or image file (or a ZIP of them).',
+            'file.max' => 'That file is too large — keep it under 100 MB.',
         ]);
 
         $path = $request->file('file')->store('submissions', 'public');
