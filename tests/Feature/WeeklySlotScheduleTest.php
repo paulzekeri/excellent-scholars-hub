@@ -57,8 +57,7 @@ class WeeklySlotScheduleTest extends TestCase
             'class_id' => $class->id,
             'tutor_id' => $tutor->id,
             'title' => 'Maths on three days',
-            'meeting_platform' => 'jitsi',
-            'meeting_link' => '',
+            'meeting_link' => 'https://meet.google.com/three-day-series',
             'repeat' => 'weekly',
             'repeats_from' => '2026-11-02',
             'repeat_until' => '2026-11-15',
@@ -90,8 +89,8 @@ class WeeklySlotScheduleTest extends TestCase
             return $session->end_time->format('H:i');
         })->all());
 
-        // One series: same room link and same end date on every row.
-        $this->assertStringStartsWith('https://meet.jit.si/esh-', (string) $sessions->first()->meeting_link);
+        // One series: the school's link is used on every row.
+        $this->assertSame('https://meet.google.com/three-day-series', $sessions->first()->meeting_link);
         $this->assertSame($sessions->first()->meeting_link, $sessions->last()->meeting_link);
         $this->assertTrue($sessions->every(function (ClassSchedule $session) {
             return $session->isRecurring()
@@ -144,6 +143,7 @@ class WeeklySlotScheduleTest extends TestCase
             'class_id' => $class->id,
             'tutor_id' => $tutor->id,
             'title' => 'Backwards lesson',
+            'meeting_link' => 'https://meet.google.com/backwards',
             'repeat' => 'weekly',
             'repeats_from' => '2026-11-02',
             'repeat_until' => '2026-11-15',
@@ -165,6 +165,7 @@ class WeeklySlotScheduleTest extends TestCase
             'class_id' => $class->id,
             'tutor_id' => $tutor->id,
             'title' => 'No days',
+            'meeting_link' => 'https://meet.google.com/no-days',
             'repeat' => 'weekly',
             'repeats_from' => '2026-11-02',
             'repeat_until' => '2026-11-15',
@@ -186,6 +187,7 @@ class WeeklySlotScheduleTest extends TestCase
             'class_id' => $class->id,
             'tutor_id' => $tutor->id,
             'title' => 'Too early to end',
+            'meeting_link' => 'https://meet.google.com/too-early',
             'repeat' => 'weekly',
             'repeats_from' => '2026-11-02',
             'repeat_until' => '2026-11-04',   // before Friday 6 November

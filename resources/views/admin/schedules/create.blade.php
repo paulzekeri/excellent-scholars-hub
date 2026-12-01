@@ -48,9 +48,9 @@
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Meeting Link</label>
-                <input type="url" name="meeting_link" value="{{ old('meeting_link') }}" class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-blue-500 focus:border-blue-500" placeholder="https://meet.google.com/...">
+                <input type="url" name="meeting_link" value="{{ old('meeting_link') }}" required class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-blue-500 focus:border-blue-500" placeholder="https://meet.google.com/...">
                 @error('meeting_link')<p class="mt-1 text-xs text-orange-700">{{ $message }}</p>@enderror
-                <p class="text-xs text-gray-500 mt-1">Paste the link the school created for this class &mdash; learners join with it. A session saved without a link shows no <strong>Join</strong> button and is listed under <strong>Schedules → Sessions without a link</strong>.</p>
+                <p class="text-xs text-gray-500 mt-1"><strong>Required.</strong> Paste the link the school created for this class &mdash; it is what learners click to join, and the same link is used for every session in the series.</p>
             </div>
             <div><label class="block text-sm font-medium text-gray-700">Description</label><textarea name="description" rows="3" class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-blue-500 focus:border-blue-500">{{ old('description') }}</textarea></div>
             <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition"><i class="fas fa-save mr-1"></i> Create Schedule</button>

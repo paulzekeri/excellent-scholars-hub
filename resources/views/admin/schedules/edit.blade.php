@@ -37,7 +37,7 @@
                 (<strong class="font-semibold text-gray-600">{{ \App\Services\ViewerTimeZone::school() }}</strong>).
                 Each person sees them converted to their own timezone.
             </p>
-            <div><label class="block text-sm font-medium text-gray-700">Meeting Link</label><input type="url" name="meeting_link" value="{{ $schedule->meeting_link }}" class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-blue-500 focus:border-blue-500"></div>
+            <div><label class="block text-sm font-medium text-gray-700">Meeting Link</label><input type="url" name="meeting_link" value="{{ old('meeting_link', $schedule->meeting_link) }}" required class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-blue-500 focus:border-blue-500">@error('meeting_link')<p class="mt-1 text-xs text-orange-700">{{ $message }}</p>@enderror</div>
             <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition"><i class="fas fa-save mr-1"></i> Update Schedule</button>
         </form>
     </div>

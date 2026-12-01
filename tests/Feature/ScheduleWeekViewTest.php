@@ -208,6 +208,7 @@ class ScheduleWeekViewTest extends TestCase
                 'title' => 'Edited Session',
                 'start_time' => $nextWeek->format('Y-m-d H:i:s'),
                 'end_time' => $nextWeek->copy()->addHour()->format('Y-m-d H:i:s'),
+                'meeting_link' => 'https://meet.google.com/edited-session',
                 'status' => 'scheduled',
             ])
             ->assertRedirect(route('admin.schedules.index', ['week' => $nextWeek->toDateString()]))

@@ -491,9 +491,10 @@ All six items are implemented and verified. New/updated tests:
   form marks the field required and the *"leave this blank … a free Jitsi Meet link is generated"* instruction is
   removed. The automatic room remains on the admin form, which is unchanged.
 - **Meeting Platform is gone from the schedule forms.** The school creates the room and sends the link, so the
-  tutor and admin create forms only ask for **Meeting Link** (required for tutors). `meeting_platform` is kept on
-  the table for legacy rows and still shown on the admin session page; the tutor edit card no longer lists it. The
-  automatic Jitsi room remains in `ClassScheduleService` for older payloads but is not offered in the UI.
+  tutor and admin create forms only ask for **Meeting Link**, which is now **required for both** (tutor store, admin
+  store and admin update): no screen can create a session nobody can join. `meeting_platform` is kept on the table
+  for legacy rows and still shown on the admin session page; the tutor edit card no longer lists it. The automatic
+  Jitsi room remains in `ClassScheduleService` for older payloads but is not offered, or reachable, from the UI.
 - **Cleanup screen for the linkless backlog** (the sessions tutors created before the rule): *Schedules →
   Sessions without a link* (`admin.schedules.without-links`). Class + date-range filters (today → end of next year
   by default), preview of the matches, then one DELETE that re-selects the rows on the server. Only

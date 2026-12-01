@@ -94,8 +94,7 @@ class SubjectScheduleTest extends TestCase
             'title' => 'Mathematics lesson',
             'start_time' => '2026-11-23 09:00:00',
             'end_time' => '2026-11-23 10:00:00',
-            'meeting_platform' => 'jitsi',
-            'meeting_link' => '',
+            'meeting_link' => 'https://meet.google.com/maths-lesson',
         ])->assertRedirect(route('admin.schedules.index'))->assertSessionHas('success');
 
         // A forged tutor_id must not matter: the subject's teacher wins.
@@ -105,6 +104,7 @@ class SubjectScheduleTest extends TestCase
             'title' => 'Physics lesson',
             'start_time' => '2026-11-23 11:00:00',
             'end_time' => '2026-11-23 12:00:00',
+            'meeting_link' => 'https://meet.google.com/physics-lesson',
         ])->assertRedirect(route('admin.schedules.index'));
 
         $sessions = ClassSchedule::where('class_id', $class->id)->orderBy('start_time')->get();
@@ -139,6 +139,7 @@ class SubjectScheduleTest extends TestCase
             'class_subject_id' => $physics->id,
             'tutor_id' => $john->id,          // ignored: Physics belongs to Ada
             'title' => 'Physics every Wednesday',
+            'meeting_link' => 'https://meet.google.com/physics-weekly',
             'repeat' => 'weekly',
             'repeats_from' => '2026-11-02',
             'repeat_until' => '2026-11-15',
@@ -169,6 +170,7 @@ class SubjectScheduleTest extends TestCase
             'title' => 'Chemistry lesson',
             'start_time' => '2026-11-23 09:00:00',
             'end_time' => '2026-11-23 10:00:00',
+            'meeting_link' => 'https://meet.google.com/chemistry-lesson',
         ])->assertSessionHasErrors('class_subject_id');
 
         $this->assertSame(0, ClassSchedule::where('class_id', $class->id)->count());
@@ -186,6 +188,7 @@ class SubjectScheduleTest extends TestCase
             'title' => 'Old style lesson',
             'start_time' => '2026-11-23 09:00:00',
             'end_time' => '2026-11-23 10:00:00',
+            'meeting_link' => 'https://meet.google.com/legacy-lesson',
         ])->assertRedirect(route('admin.schedules.index'));
 
         $schedule = ClassSchedule::where('class_id', $class->id)->firstOrFail();
@@ -319,6 +322,7 @@ class SubjectScheduleTest extends TestCase
                 'title' => 'Lesson',
                 'start_time' => '2026-11-23 09:00:00',
                 'end_time' => '2026-11-23 10:00:00',
+                'meeting_link' => 'https://meet.google.com/moved-lesson',
                 'status' => 'scheduled',
             ])
             ->assertRedirect();
@@ -354,6 +358,55 @@ class SubjectScheduleTest extends TestCase
             ->get(route('learner.classes'))
             ->assertOk()
             ->assertSee($maths->subject->name);
+    }
+
+    public function test_an_admin_must_supply_a_meeting_link_to_schedule_a_class(): void
+    {
+        $admin = $this->makeUser('admin', 'No Link Admin');
+        $john = $this->makeTutor('John Tutor');
+        $class = $this->makeClass($john);
+
+        $this->actingAs($admin)->from(route('admin.schedules.create'))->post(route('admin.schedules.store'), [
+            'class_id' => $class->id,
+            'tutor_id' => $john->id,
+            'title' => 'Lesson with no room',
+            'start_time' => '2026-11-23 09:00:00',
+            'end_time' => '2026-11-23 10:00:00',
+            'meeting_link' => '',
+        ])->assertSessionHasErrors('meeting_link');
+
+        $this->assertSame(0, ClassSchedule::where('class_id', $class->id)->count());
+    }
+
+    public function test_an_admin_cannot_clear_the_meeting_link_of_a_session(): void
+    {
+        $admin = $this->makeUser('admin', 'Clear Link Admin');
+        $john = $this->makeTutor('John Tutor');
+        $class = $this->makeClass($john);
+
+        $schedule = ClassSchedule::create([
+            'class_id' => $class->id,
+            'tutor_id' => $john->id,
+            'title' => 'Lesson',
+            'start_time' => '2026-11-23 09:00:00',
+            'end_time' => '2026-11-23 10:00:00',
+            'meeting_link' => 'https://meet.google.com/keep-me',
+            'status' => 'scheduled',
+        ]);
+
+        $this->actingAs($admin)->from(route('admin.schedules.edit', $schedule))
+            ->put(route('admin.schedules.update', $schedule), [
+                'class_id' => $class->id,
+                'tutor_id' => $john->id,
+                'title' => 'Lesson',
+                'start_time' => '2026-11-23 09:00:00',
+                'end_time' => '2026-11-23 10:00:00',
+                'meeting_link' => '',
+                'status' => 'scheduled',
+            ])
+            ->assertSessionHasErrors('meeting_link');
+
+        $this->assertSame('https://meet.google.com/keep-me', $schedule->fresh()->meeting_link);
     }
 }
 

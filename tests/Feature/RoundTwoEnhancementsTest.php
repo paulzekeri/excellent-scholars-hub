@@ -139,8 +139,7 @@ class RoundTwoEnhancementsTest extends TestCase
             'title' => 'Weekly Algebra',
             'start_time' => $start->format('Y-m-d\TH:i'),
             'end_time' => $start->copy()->addHour()->format('Y-m-d\TH:i'),
-            'meeting_platform' => 'jitsi',
-            'meeting_link' => '',
+            'meeting_link' => 'https://meet.google.com/weekly-algebra',
             'repeat' => 'weekly',
             'repeat_until' => $start->copy()->addWeeks(3)->toDateString(),
         ])->assertRedirect(route('admin.schedules.index'))->assertSessionHas('success');
@@ -153,7 +152,7 @@ class RoundTwoEnhancementsTest extends TestCase
             return $session->start_time->format('l') === 'Monday' && $session->isRecurring();
         }));
 
-        $this->assertStringStartsWith('https://meet.jit.si/esh-', (string) $sessions->first()->meeting_link);
+        $this->assertSame('https://meet.google.com/weekly-algebra', $sessions->first()->meeting_link);
         $this->assertSame($sessions->first()->meeting_link, $sessions->last()->meeting_link);
 
         // The class's learners see every Monday automatically on the full

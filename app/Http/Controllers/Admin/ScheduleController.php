@@ -243,7 +243,9 @@ class ScheduleController extends Controller
             'class_id' => 'required_without:class_subject_id|exists:classes,id',
             'tutor_id' => 'required_without:class_subject_id|exists:tutors,id',
             'title' => 'required|string|max:255',
-            'meeting_link' => 'nullable|url',
+            // The school creates the room, so a schedule always carries the link
+            // learners will click. No platform is collected any more.
+            'meeting_link' => 'required|url|max:255',
             'meeting_platform' => 'nullable|in:google_meet,zoom,jitsi',
             'description' => 'nullable|string',
             // "Set for Monday with repeat" — one form, a whole weekly series,
@@ -317,7 +319,8 @@ class ScheduleController extends Controller
             'title' => 'required|string|max:255',
             'start_time' => 'required|date',
             'end_time' => 'required|date|after:start_time',
-            'meeting_link' => 'nullable|url',
+            // A session nobody can join is useless: the link is required here too.
+            'meeting_link' => 'required|url|max:255',
             'meeting_platform' => 'nullable|string',
             'status' => 'required|string',
         ]);
