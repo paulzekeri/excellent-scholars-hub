@@ -263,6 +263,9 @@ class TutorScheduleEditTest extends TestCase
             ->assertOk()
             ->assertSee('name="meeting_link"', false)
             ->assertSee('Required.')
-            ->assertDontSee('Leave this blank');
+            ->assertDontSee('Leave this blank')
+            // The school creates the link, so there is no platform to choose.
+            ->assertDontSee('Meeting Platform')
+            ->assertDontSee('name="meeting_platform"', false);
     }
 }

@@ -346,6 +346,12 @@
       on the server so a hand-edited request cannot reach anything else, attendance rows cascade with their session,
       and the run is recorded as `schedule.cleanup` in the activity log. The Schedules list also flags linkless rows
       with a **No link** badge and links to the screen. Tests: `AdminScheduleCleanupTest`
+- [x] **No more "Meeting Platform" on the schedule forms** — the school creates the room and sends the link, so
+      the tutor and admin create forms now take only the **Meeting Link** (required for a tutor, optional for an
+      admin, whose linkless rows are flagged in the cleanup screen). `meeting_platform` stays on the table for the
+      legacy rows and the admin session page still prints it when set; the tutor edit card no longer shows it. The
+      automatic Jitsi room stays in `ClassScheduleService` for older payloads but is no longer offered in the UI.
+      Tests: `TutorScheduleEditTest`, `WeeklySlotScheduleTest`
 - [x] **Documentation** — the in-app user guide (tutor Schedules section) states that the link is required and
       explains the time/link edit; `PLAN_CLIENT_ADDITIONS.md` (R9) and this phase list the same changes.
 

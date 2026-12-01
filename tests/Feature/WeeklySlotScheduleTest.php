@@ -210,6 +210,10 @@ class WeeklySlotScheduleTest extends TestCase
             ->assertSee('name="slots[0][start]"', false)
             ->assertSee('name="slots[0][end]"', false)
             ->assertSee('>Monday<', false)
-            ->assertSee('>Friday<', false);
+            ->assertSee('>Friday<', false)
+            // The meeting platform is no longer chosen: the school supplies the link.
+            ->assertSee('name="meeting_link"', false)
+            ->assertDontSee('Meeting Platform')
+            ->assertDontSee('name="meeting_platform"', false);
     }
 }

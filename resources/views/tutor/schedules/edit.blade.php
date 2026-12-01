@@ -27,10 +27,6 @@
                     <dd class="text-gray-800">{{ $schedule->class->name ?? 'Class' }}<span class="text-gray-500"> &middot; </span>{{ $schedule->subjectName() }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs font-semibold uppercase tracking-wide text-[#0a2550]">Platform</dt>
-                    <dd class="text-gray-800">{{ $schedule->platformLabel() }}</dd>
-                </div>
-                <div>
                     <dt class="text-xs font-semibold uppercase tracking-wide text-[#0a2550]">Status</dt>
                     <dd class="text-gray-800">{{ ucfirst($schedule->status) }}</dd>
                 </div>

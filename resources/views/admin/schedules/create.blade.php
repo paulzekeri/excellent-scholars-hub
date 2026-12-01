@@ -42,22 +42,15 @@
                         </p>
                     @endif
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Meeting Platform</label>
-                    <select name="meeting_platform" class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-blue-500 focus:border-blue-500">
-                        <option value="">None</option>
-                        <option value="jitsi" {{ old('meeting_platform') === 'jitsi' ? 'selected' : '' }}>Automatic video room (Jitsi Meet)</option>
-                        <option value="google_meet" {{ old('meeting_platform') === 'google_meet' ? 'selected' : '' }}>Google Meet</option>
-                        <option value="zoom" {{ old('meeting_platform') === 'zoom' ? 'selected' : '' }}>Zoom</option>
-                    </select>
-                </div>
+                {{-- The school supplies the meeting link; there is no platform choice. --}}
                 {{-- Repeat: a one-off lesson, or a weekly series on several days & times --}}
                 @include('partials.schedule-repeat')
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Meeting Link (optional)</label>
+                <label class="block text-sm font-medium text-gray-700">Meeting Link</label>
                 <input type="url" name="meeting_link" value="{{ old('meeting_link') }}" class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-blue-500 focus:border-blue-500" placeholder="https://meet.google.com/...">
-                <p class="text-xs text-gray-500 mt-1">Leave this blank with <strong>Automatic video room</strong> selected and a free Jitsi Meet link is generated and reused for every session in the series.</p>
+                @error('meeting_link')<p class="mt-1 text-xs text-orange-700">{{ $message }}</p>@enderror
+                <p class="text-xs text-gray-500 mt-1">Paste the link the school created for this class &mdash; learners join with it. A session saved without a link shows no <strong>Join</strong> button and is listed under <strong>Schedules → Sessions without a link</strong>.</p>
             </div>
             <div><label class="block text-sm font-medium text-gray-700">Description</label><textarea name="description" rows="3" class="mt-1 block w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-blue-500 focus:border-blue-500">{{ old('description') }}</textarea></div>
             <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition"><i class="fas fa-save mr-1"></i> Create Schedule</button>
