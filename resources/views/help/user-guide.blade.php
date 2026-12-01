@@ -625,7 +625,7 @@
                         </li>
                         <li class="flex items-start gap-2 text-sm">
                             <span class="text-blue-600 font-bold">3.</span>
-                            <span class="text-gray-600">Use the <strong>"Filter by Class"</strong> dropdown to view attendance for a specific class.</span>
+                            <span class="text-gray-600">Use the <strong>"Filter by Class"</strong> dropdown to view attendance for a specific class, and the <strong>"Filter by Tutor"</strong> dropdown beside it to see only the sessions a particular tutor recorded &mdash; the two work together, and choosing a class narrows the tutor list to the people who actually teach it. The table also shows who taught each session, and <strong>Clear filters</strong> resets both.</span>
                         </li>
                     </ol>
 

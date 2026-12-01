@@ -346,6 +346,12 @@
       on the server so a hand-edited request cannot reach anything else, attendance rows cascade with their session,
       and the run is recorded as `schedule.cleanup` in the activity log. The Schedules list also flags linkless rows
       with a **No link** badge and links to the screen. Tests: `AdminScheduleCleanupTest`
+- [x] **Admin attendance: a tutor filter beside the class filter** — Academics → Attendance now accepts
+      `?tutor_id=` alongside `?class_id=` (both survive pagination through `withQueryString()`), and
+      `/attendance/class/{id}` keeps the tutor when it is passed. The tutor list narrows to the class's own
+      teachers (lead tutor + subject teachers via `class_subject`) once a class is chosen, a stale tutor that does
+      not teach that class falls back to the class alone instead of showing an empty page, and the table gained a
+      **Tutor** column. Tests: `AdminAttendanceFilterTest`
 - [x] **No more "Meeting Platform" on the schedule forms** — the school creates the room and sends the link, so
       the tutor and admin create forms now take only the **Meeting Link**, and it is **required on both** (store and
       update): a session nobody can join can no longer be created by hand, and the old linkless backlog is cleared

@@ -503,6 +503,14 @@ All six items are implemented and verified. New/updated tests:
   run is logged as `schedule.cleanup`, and the schedules list flags linkless rows with a **No link** badge.
   Tests: `tests/Feature/AdminScheduleCleanupTest.php`.
 
+### R10 — admin attendance: filter by tutor
+
+- Academics → Attendance accepts `?tutor_id=` beside `?class_id=`; the class link route
+  (`/attendance/class/{id}`) forwards the tutor too, and both survive pagination. Choosing a class narrows the
+  tutor list to that class's teachers (lead tutor + `class_subject` teachers), a tutor who does not teach the
+  chosen class is ignored rather than returning an empty page, and the table shows a **Tutor** column.
+  Tests: `tests/Feature/AdminAttendanceFilterTest.php`.
+
 ### Documentation
 
 - In-app **Help → What's new in this release**: rows updated for Fees, Learning goals and Classes, new rows for

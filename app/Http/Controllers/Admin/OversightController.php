@@ -7,7 +7,9 @@ use App\Models\Attendance;
 use App\Models\Assignment;
 use App\Models\LearningMaterial;
 use App\Models\Classes;
+use App\Models\ClassSubject;
 use App\Models\Submission;
+use App\Models\Tutor;
 use App\Models\ClassSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -15,16 +17,20 @@ use Illuminate\Support\Facades\Storage;
 class OversightController extends Controller
 {
     /**
-     * View attendance records, optionally limited to a single class.
+     * View attendance records, optionally limited to a single class and/or tutor.
      *
-     * The "Filter by Class" dropdown submits ?class_id=N to this action, and
+     * The filter bar submits ?class_id=N and ?tutor_id=N to this action, and
      * /attendance/class/{classId} reaches the same view.
      */
     public function attendance(Request $request)
     {
         $classes = Classes::with('tutor.user')->get();
 
-        return $this->attendanceView($classes, $this->matchClass($classes, $request->input('class_id')));
+        return $this->attendanceView(
+            $classes,
+            $this->matchClass($classes, $request->input('class_id')),
+            $request->input('tutor_id')
+        );
     }
 
     /**
@@ -48,13 +54,17 @@ class OversightController extends Controller
     }
 
     /**
-     * Filter attendance by class.
+     * Filter attendance by class (and, optionally, tutor).
      */
-    public function attendanceByClass($classId)
+    public function attendanceByClass(Request $request, $classId)
     {
         $classes = Classes::with('tutor.user')->get();
 
-        return $this->attendanceView($classes, Classes::findOrFail($classId));
+        return $this->attendanceView(
+            $classes,
+            Classes::findOrFail($classId),
+            $request->input('tutor_id')
+        );
     }
 
     /**
@@ -77,19 +87,72 @@ class OversightController extends Controller
         return $this->materialsView($classes, Classes::findOrFail($classId));
     }
 
-    private function attendanceView($classes, $selectedClass)
+    private function attendanceView($classes, $selectedClass, $tutorId = null)
     {
-        $attendance = Attendance::with(['classSchedule.class', 'learner.user'])
+        // The tutor list follows the class: with a class chosen only its own
+        // teachers are offered, so the two filters can never contradict each other.
+        $tutors = $this->tutorOptions($selectedClass);
+        $selectedTutor = $this->matchTutor($tutors, $tutorId);
+
+        $attendance = Attendance::with(['classSchedule.class', 'classSchedule.tutor.user', 'learner.user'])
             ->join('class_schedules', 'attendance.class_schedule_id', '=', 'class_schedules.id')
             ->when($selectedClass, function ($query) use ($selectedClass) {
                 $query->where('class_schedules.class_id', $selectedClass->id);
+            })
+            ->when($selectedTutor, function ($query) use ($selectedTutor) {
+                $query->where('class_schedules.tutor_id', $selectedTutor->id);
             })
             ->select('attendance.*', 'class_schedules.class_id', 'class_schedules.start_time')
             ->orderBy('class_schedules.start_time', 'desc')
             ->paginate(50)
             ->withQueryString();
 
-        return view('admin.oversight.attendance', compact('attendance', 'classes', 'selectedClass'));
+        return view('admin.oversight.attendance', compact('attendance', 'classes', 'tutors', 'selectedClass', 'selectedTutor'));
+    }
+
+    /**
+     * Tutors offered in the attendance filter. With a class chosen the list
+     * narrows to the people who actually teach it — its lead tutor and the
+     * teacher of each of its subjects.
+     *
+     * @return \Illuminate\Support\Collection<int, Tutor>
+     */
+    private function tutorOptions($selectedClass = null)
+    {
+        $tutors = Tutor::with('user')->get();
+
+        if ($selectedClass) {
+            $ids = ClassSubject::where('class_id', $selectedClass->id)
+                ->pluck('tutor_id')
+                ->push($selectedClass->tutor_id)
+                ->filter()
+                ->unique();
+
+            $tutors = $tutors->filter(function ($tutor) use ($ids) {
+                return $ids->contains($tutor->id);
+            });
+        }
+
+        return $tutors
+            ->sortBy(function ($tutor) {
+                return mb_strtolower((string) optional($tutor->user)->name);
+            })
+            ->values();
+    }
+
+    /**
+     * Match the submitted tutor_id against the offered tutors. Blank, stale or
+     * unknown values fall back to "All Tutors" so an old link still renders.
+     */
+    private function matchTutor($tutors, $tutorId)
+    {
+        if ($tutorId === null || $tutorId === '') {
+            return null;
+        }
+
+        return $tutors->first(function ($tutor) use ($tutorId) {
+            return (int) $tutor->id === (int) $tutorId;
+        });
     }
 
     private function assignmentsView($classes, $selectedClass)
